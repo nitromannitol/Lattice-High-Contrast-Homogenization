@@ -1,0 +1,14 @@
+{
+  "challenge_module": "LatticeHCAudit.GeneralHomogenization.Challenge",
+  "solution_module": "LatticeHCAudit.GeneralHomogenization.Solution",
+  "theorem_names": [
+    "LatticeHC.StatementAudit.GeneralHomogenization.general_homogenization"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

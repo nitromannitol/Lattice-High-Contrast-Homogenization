@@ -1,0 +1,126 @@
+name: CI
+
+permissions:
+  contents: read
+
+# Builds the library on a GitHub-hosted runner, fails on any warning or incomplete proof, checks
+# the axioms of the main results, and builds the comparator files. Mathlib comes from its cache.
+# The builds of this repository and of Lattice-Probability are kept in the Actions cache, so a
+# push rebuilds only what changed. The build step stops before the job's time limit and the cache
+# is saved even if it fails, so a first build that runs out of time resumes on the next run. It runs
+# on pushes to `main` that change code or build configuration, and on manual dispatch. There is no
+# `pull_request` trigger.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'paper/**'
+      - 'formalization.yaml'
+      - 'LICENSE'
+      - 'CITATION.cff'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, warning check and axiom check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Reclaim runner disk space
+        shell: bash
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell \
+                      /usr/share/swift /usr/local/share/boost || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      # Installs the Lean toolchain named in `lean-toolchain`. The action's own caches are off:
+      # Mathlib comes from its cache in the next step, and the other builds from the cache below.
+      - name: Set up Lean
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      # Clones every package of `lake-manifest.json` and downloads the compiled Mathlib. A download
+      # can fail part-way; `lake exe cache get` keeps the files it has, so a retry fetches the rest.
+      - name: Fetch the Mathlib cache with retries
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if lake exe cache get; then exit 0; fi
+            echo "Fetching the Mathlib cache failed (attempt $attempt of 5)."
+            sleep $((attempt * 30))
+          done
+          exit 1
+
+      - name: Restore the build cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/lattice-probability/.lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Build the library and enforce zero warnings
+        timeout-minutes: 320
+        shell: bash
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee production-build.log
+          if grep -iE '(^|[[:space:]])warning:|declaration uses .sorry|sorryAx' production-build.log; then
+            echo "The library must build with zero warnings and no incomplete proofs."
+            exit 1
+          fi
+
+      - name: Save the build cache
+        if: always() && steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/lattice-probability/.lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+
+      # Prints the axioms of the main results and fails on any axiom other than propext,
+      # Classical.choice and Quot.sound, and on a missing report.
+      - name: Axiom check
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/check_axioms.py 2>&1 | tee axioms.log
+
+      - name: Build the comparator challenge and its solution
+        shell: bash
+        run: |
+          set -o pipefail
+          lake build LatticeHCAudit 2>&1 | tee audit-build.log
+
+      - name: Check that the challenge vocabulary is copied verbatim into the solution
+        run: bash LatticeHCAudit/check_standalone.sh --vocabulary
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            production-build.log
+            axioms.log
+            audit-build.log
+          if-no-files-found: ignore

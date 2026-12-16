@@ -1,0 +1,177 @@
+version: "v0.4"
+
+project:
+  name: "Lattice high-contrast homogenization"
+  description: >-
+    A Lean 4 and Mathlib formalization of Appendix A of the AI-generated text "Quantitative
+    homogenization of the vertex-reinforced walk": quantitative homogenization of stationary random
+    conductances with random weights on Z^d, d >= 3, under lattice symmetry and moments of order
+    64(d+1) (H1), local approximation by conductances with a finite range of dependence (H2) and
+    bounds on the weights and on quadratic forms of the Green function (H3) (Theorem A.1, label
+    t:general), with the finite-range rate of the coarse-grained matrices (Proposition A.2), their
+    rate under local approximation (Proposition A.3), the identification of the effective
+    conductivity (Lemma A.4) and the lattice weak-norm estimate (displays e:weak-input-hc and
+    e:weak-input). The statement of Theorem A.1 that follows the paper takes the interior Schauder
+    estimate as the hypothesis hSch; the development also proves this estimate
+    (LatticeHC.schauderInterior) and proves Theorem A.1 without it
+    (LatticeHC.general_homogenization_unconditional). Theorem A.1 is checked by the comparator pair
+    LatticeHCAudit/GeneralHomogenization/.
+  authors:
+    - "AI models listed under automation"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.PR", "math.AP"]
+  msc2020: ["35B27", "60K37"]
+
+sources:
+  - title: "Quantitative homogenization of the vertex-reinforced walk"
+    authors:
+      - "AI-generated text"
+    id: "https://github.com/nitromannitol/Vertex-Reinforced-Walk-Homogenization"
+    type: "paper"
+    relationship: "formalizes"
+    location: "paper/vrjp.pdf"
+    note: >-
+      An AI-generated text with no authors. Appendix A (Theorem A.1, Propositions A.2 and A.3,
+      Lemma A.4 and the weak-norm estimate) is formalized in LatticeHC/Frozen/, with the proofs in
+      LatticeHC/Support/. The rest of the paper is formalized in the companion repository given
+      as id. CORRESPONDENCE.md maps the paper to the declarations.
+    author_endorsement: "n/a"
+  - title: "Renormalization group and elliptic homogenization in high contrast"
+    authors:
+      - "Scott Armstrong"
+      - "Tuomo Kuusi"
+    id: "arXiv:2405.10732"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      The high-contrast homogenization theory that Appendix A follows on the lattice. Its
+      weak-norm estimate, which the paper transcribes to the lattice in outline, is proved here on
+      the lattice.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/nitromannitol/Vertex-Reinforced-Walk-Homogenization"
+    relationship: "other"
+    note: >-
+      Formalizes the whole paper, including its own version of Appendix A, and uses the proof of
+      the interior Schauder estimate and the heat-kernel bounds of this repository.
+
+status:
+  scope: >-
+    Appendix A of the paper: Theorem A.1, Propositions A.2 and A.3, Lemma A.4 and the weak-norm
+    estimate of Step 3 of the proof of Proposition A.2, together with the results the appendix
+    cites (the weak-norm estimate of Armstrong and Kuusi in its lattice form, the weighted Sobolev
+    inequality of Andres, Deuschel and Slowik, and the interior Schauder estimate of Gilbarg and
+    Trudinger in the form used). The rest of the paper is not formalized here.
+  sorry_count: 0
+  sorry_count_scope: "LatticeHC library (the default target)"
+  comparator_challenge_sorry_count: 1
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "LatticeHC.Frozen.general_homogenization"
+      file: "LatticeHC/Frozen/GeneralHomogenization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "LatticeHCAudit/GeneralHomogenization/comparator.json"
+      literature_dependencies:
+        - statement: >-
+            The interior Schauder estimate for Poisson's equation at unit scale, carried as the
+            hypothesis hSch : LatticeHC.External.SchauderInterior d and proved in this repository
+            by LatticeHC.schauderInterior.
+          source: >-
+            Gilbarg and Trudinger, Elliptic Partial Differential Equations of Second Order (2001),
+            Theorem 4.6, radius 1.
+    - declaration: "LatticeHC.general_homogenization_unconditional"
+      file: "LatticeHC/Support/GeneralUnconditional.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LatticeHC.Frozen.finite_range_rate"
+      file: "LatticeHC/Frozen/FiniteRangeRate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LatticeHC.Frozen.coarse_grained_rate"
+      file: "LatticeHC/Frozen/CoarseGrainedRate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LatticeHC.Frozen.effective_conductivity"
+      file: "LatticeHC/Frozen/EffectiveConductivity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LatticeHC.Frozen.weak_norm_input"
+      file: "LatticeHC/Frozen/WeakNormInput.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LatticeHC.schauderInterior"
+      file: "LatticeHC/Support/Schauder/Interior.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+
+fidelity:
+  divergences: >-
+    The standing assumptions of Appendix A and the hypotheses (H1)-(H3) are explicit hypotheses
+    of the statements, with pointwise positivity and measurability of the fields, and the family
+    c_R is indexed by every natural number. Expectations of nonnegative quantities are lower
+    integrals. The Lean statement of Theorem A.1 carries the cited interior Schauder estimate as
+    the hypothesis hSch, in a form weaker than Gilbarg and Trudinger, Theorem 4.6. The proofs
+    depart from the paper's in the weak norm used for the weak-norm estimate, in the tiles and
+    Hoelder exponents of the two-scale expansion, and in the comparisons of Lemma A.4.
+    CORRESPONDENCE.md records these readings and departures.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Opus 5.5"
+        - "Claude Sonnet 5.5"
+        - "Claude Sonnet 5"
+        - "Claude Opus 5"
+        - "Claude Fable 5.1"
+        - "DeepSeek v4.1 Flash"
+      framework: >-
+        Claude Code (Anthropic) and the Pi agent harness, running the models above under human
+        direction.
+      tool_setup: >-
+        Lean 4 v4.32.0, Mathlib (commit 81a5d257c8e410db227a6665ed08f64fea08e997) and
+        Lattice-Probability (commit b617769368d5cd11b5b2b43a16e72ff674da0a06). The Lean statements
+        of the five results of Appendix A were written first and compared with the paper by agents
+        that did not write them. Verification uses full builds that reject every warning, the
+        axiom check of scripts/check_axioms.py, and the Mathlib-only comparator challenge with
+        leanprover/comparator, lean4export, nanoda and landrun at the revisions recorded in
+        .github/workflows/comparator.yml.
+      cost:
+        spend_usd: "not separately tracked (subscription and API accounts)"
+        hardware: "one Ubuntu workstation"
+      prompting_notes: >-
+        Human-directed agent work. Differences between the statements and the paper are
+        disclosed under fidelity.
+  spend_usd: "not separately tracked (subscription and API accounts)"
+  notes: >-
+    All Lean code was written by the listed models. Every proof is checked by the Lean kernel; the
+    library contains no sorry and no axiom declaration. The comparator challenge in
+    LatticeHCAudit/GeneralHomogenization/ contains one intentional statement-level sorry, filled by
+    the solution.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    The Lean statements of the five results of Appendix A were compared with the paper by AI
+    agents that did not write them, and read and approved by the person who directed the work. The statements
+    of LatticeHC.schauderInterior and LatticeHC.general_homogenization_unconditional were not
+    reviewed separately; the second is checked in Lean to give the statement of
+    LatticeHC.Frozen.general_homogenization. This is not external peer review.
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, Lake and the Lattice-Probability library; the theory followed is that
+  of Armstrong and Kuusi.

@@ -1,0 +1,1135 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\geometry{letterpaper}
+\usepackage{amssymb,mathtools,mathrsfs,nicefrac,enumitem,graphicx,float,etoolbox}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[square]{natbib}
+\renewcommand{\bibfont}{\small}
+\usepackage[citecolor=PineGreen,colorlinks=true,linkcolor=RoyalBlue,urlcolor=BrickRed]{hyperref}
+\hypersetup{pdftitle={Quantitative homogenization of the vertex-reinforced walk},pdfauthor={AI-generated text},pdfsubject={AI-generated, main results checked in Lean}}
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{\AtPageUpperLeft{\put(\LenToUnit{0.5\paperwidth},\LenToUnit{-0.42in}){\makebox[0pt]{\footnotesize\sffamily\color{red!55!black}AI-generated text \textbullet\ main results checked in Lean \textbullet\ see page 1}}}}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\bE}{\mathbf E}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\nf}{\nicefrac}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\av}{\mathop{\mathrm{avg}}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\IG}{IG}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\setlist[enumerate,1]{label=\textup{(\roman*)},leftmargin=2em}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\makeatletter
+\patchcmd{\@settitle}{\uppercasenonmath\@title}{\Large}{}{}
+\patchcmd{\@setauthors}{\MakeUppercase}{\large}{}{}
+\makeatother
+
+\begin{document}
+
+\title[Homogenization of the vertex-reinforced walk]{Quantitative homogenization of the vertex-reinforced walk}
+
+\begin{abstract}
+The vertex-reinforced walk jumps to each neighbor at a rate proportional to one plus the time it has spent there. Sabot and Zeng (2019), building on work with Tarr\`es (2015, 2017), showed that in the transient phase its jump chain eventually has the law of a random walk among random conductances, built from the limit of a positive martingale. On $\Z^d$ with $d\geq3$, we adapt the high-contrast homogenization theory of Armstrong and Kuusi (2025) to prove that this random walk homogenizes at a polynomial rate. The key input, a bound on all moments of the martingale limit and its inverse, proves a conjecture of Berger, Legrand, Poudevigne-Auboiron and Sabot (2025). We prove it by restarting the vertex-reinforced walk when its local time at the origin is large. The bound also yields a functional central limit theorem for the jump chain and the convergence of the fluctuations of the martingale limit to a Gaussian free field.
+\end{abstract}
+
+\maketitle
+
+\begin{center}\fcolorbox{red!55!black}{red!3}{\parbox{0.93\textwidth}{\small \textbf{AI-generated text.} The statements and proofs in this text were written by AI models. Its main results are checked in the Lean~4 proof assistant; Section~\ref{ss:lean} states exactly what is checked. The text lists no authors, and phrases such as ``we prove'' are the models' wording. This version: 16 December 2026.
+
+\textbf{How to cite this text.} Cite it as AI-generated, not as a paper by the people who directed the models:
+
+{\leftskip=1.5em\relax AI-generated text. \emph{Quantitative homogenization of the vertex-reinforced walk.} Main results checked in Lean. Version of 16 December 2026. \url{https://github.com/nitromannitol/Vertex-Reinforced-Walk-Homogenization}\par}}}\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/vrw-3d.png}
+\caption{The vertex-reinforced walk on~$\Z^3$ with $\beta=5$, started at the center~$o$ of a cube~$U$ of $48^3$ sites and stopped when it first leaves~$U$, after $1572$ jumps, colored by time from dark to bright. The horizontal plane through~$o$ shows its environment, the logarithm of~$\psi^U$, smoothed at unit scale and normalized. Given~$\psi^U$, extended by one outside~$U$, the walk jumps from~$x$ to a neighbor~$y$ with probability proportional to~$\psi^U_y$.}
+\label{f:phases}
+\end{figure}
+
+\tableofcontents
+
+\section{Introduction}\label{s:intro}
+
+The vertex-reinforced walk (VRW) is a continuous-time process on~$\Z^d$ that jumps to each neighbor at a rate proportional to one plus the time it has already spent there, with proportionality constant $\beta>0$. \citet*{ST15} discovered that, on finite graphs and after a time change, the VRW is a random walk in a random environment, whose law is given by the supersymmetric hyperbolic sigma model~$H^{2|2}$ of~\citet*{Zirnbauer91}, a toy model for the Anderson metal--insulator transition. On~$\Z^d$ with $d\geq3$, the VRW is recurrent for small~$\beta$, when the reinforcement is strong, and transient for large~$\beta$. \citet*{SZ19} extended this representation to~$\Z^d$ and described the environment through the limit~$\psi$ of a positive martingale. In the transient phase, the sequence of sites that the VRW visits after its last visit to the origin has the same law as the corresponding sequence for a random walk among the random conductances $c_{xy}=\beta\psi_x\psi_y$. In this phase, the conductances are stationary and ergodic, and the question is whether, and how fast, the random walk among them homogenizes, that is, whether on large scales it behaves like a Brownian motion with a deterministic diffusivity.
+
+The conductances~$c$ are neither bounded above nor bounded away from zero, and $\psi$ has an infinite range of dependence. We show that the random walk among them nevertheless homogenizes at a polynomial rate throughout the transient phase (Theorem~\ref{t:B}). In a cube of side~$L$, the solution of its Dirichlet problem and the Green function of the associated random Schr\"odinger operator, tested against smooth functions, are within a negative power of~$L$ of their analogues for a Brownian motion, on average over the environment. Our key input is a bound on all positive and negative moments of~$\psi$ (Theorem~\ref{t:A}), which answers a question of~\citet*{SZ19} and proves a conjecture of~\citet*{BLPS25}. We prove it by restarting the VRW when its local time at the origin is large. These moments bound the contrast of~$c$, that is, the moments of~$c$ and of~$1/c$. Through bounds on the Green function, they give an approximation of~$c$ by conductances with a finite range of dependence. With these two inputs, we obtain the rate from the high-contrast homogenization argument of~\citet*{ArmstrongKuusi25}. Theorem~\ref{t:A} also gives a functional central limit theorem for the sequence of sites visited by the VRW throughout the transient phase, previously known for large~$\beta$~\citep*{SZ19} and, when $d\geq4$, for~$\beta$ above the slab critical value~\citep*{BLPS25}. It also gives the joint convergence of the rescaled fluctuations of~$\psi$ and of a spin field of the sigma model to two independent Gaussian free fields. Theorem~\ref{t:B} gives a polynomial rate for the convergence of their smooth averages (Remark~\ref{r:gff}).
+
+\subsection{The vertex-reinforced walk and its environment}\label{ss:model}
+
+Fix $d\geq1$ and $\beta>0$. We write $x\sim y$ when $x,y\in\Z^d$ are nearest neighbors. The \textbf{vertex-reinforced walk} (VRW), proposed by W.~Werner and first studied by~\citet*{DV02,DV04} under the name vertex-reinforced jump process, is the continuous-time process~$Y$ on~$\Z^d$ that starts at the origin and, at time~$t$, jumps from its position~$x$ to each $y\sim x$ at rate $\beta L_y(t)$, where
+\begin{equation}\label{e:infinite-VRW}
+ L_y(t)=1+\int_0^t\one_{\{Y_s=y\}}\,ds
+\end{equation}
+is the \textbf{local time} at~$y$, one plus the time spent at~$y$ before time~$t$. Let $\bP_\beta^0$ and~$\bE_\beta^0$ be the law of~$Y$ and its expectation. The VRW is \textbf{transient} if, $\bP_\beta^0$-almost surely, $Y$ visits every site finitely often, and \textbf{recurrent} otherwise, in which case $Y$ almost surely visits every site infinitely often~\citep*[Proposition~3]{SZ19}. The \textbf{transient phase} and the \textbf{recurrent phase} are the corresponding sets of~$\beta$.
+
+\citet*[Theorem~2 and Section~6]{ST15} showed that on a finite graph the VRW, after a time change, is a mixture of reversible Markov jump processes whose mixing measure is given by the $H^{2|2}$ model, and that on~$\Z^d$ with $d\geq3$ it is recurrent for small~$\beta$ and transient for large~$\beta$~\citep*[Corollaries~1 and~4]{ST15}. \citet*{ACK14} also proved recurrence for small~$\beta$. \citet*[Theorem~2]{PA24} proved that a single critical value separates the two phases.
+
+\citet*[Theorems~1 and~3]{STZ17} and~\citet*[Proposition~1 and Theorem~1]{SZ19} described the mixing measure, on finite and on infinite graphs, through a random Schr\"odinger operator whose potential $V=(V_x)_{x\in\Z^d}$ has the law determined by the Laplace transform, for finitely supported $a:\Z^d\to[0,\infty)$,
+\begin{equation}\label{e:lattice-law}
+ \E e^{-\sum_xa_xV_x}=\prod_x(1+2a_x)^{-\nf12}
+ \exp\left[-\beta\sum_{\{x,y\}}\left(\sqrt{1+2a_x}\sqrt{1+2a_y}-1\right)\right]\,,
+\end{equation}
+where the sum is over the edges of~$\Z^d$. Our $V_x$ is twice their potential. The potential is one-dependent: its restrictions to two disjoint sets with no edge between them are independent~\citep*[Proposition~1]{SZ19}. Let
+\begin{equation}\label{e:H-h}
+ H=\diag(V)-\beta\operatorname{Adj},\qquad
+ \psi^U=H_U^{-1}\eta^U,\qquad
+ \eta_x^U=\beta\#\{y\notin U:y\sim x\}\,,
+\end{equation}
+where $\operatorname{Adj}$ is the adjacency matrix of~$\Z^d$ and $H_U$, the restriction of~$H$ to a finite set~$U$, is almost surely positive definite. Extended by one outside~$U$, the function~$\psi^U$ solves $(H\psi^U)_x=0$ for $x\in U$~\citep*[Definition~1]{SZ19}. With $K_R=[-R,R]^d\cap\Z^d$, for each~$x$ the sequence $(\psi_x^{K_R})_{R\geq1}$ is a positive martingale for the filtration generated by the potential on the cubes~$K_R$~\citep*[Theorem~1]{SZ19}. Its almost sure limit~$\psi_x$ defines the \textbf{martingale limit}~$\psi$, which, almost surely, is a positive solution of $H\psi=0$ in the transient phase and vanishes identically in the recurrent phase~\citep*[Theorem~2 and Proposition~3]{SZ19}.
+
+The inverses $H_U^{-1}$, extended by zero outside $U\times U$, increase with~$U$ to an almost surely finite limit~\citep*[Theorem~1]{SZ19},
+\begin{equation}\label{e:Ghat}
+ \widehat G=\lim_{U\uparrow\Z^d}H_U^{-1}\,.
+\end{equation}
+Consider the $H^{2|2}$ model on~$U$ with wired boundary conditions, in which the vertices outside~$U$ are merged into one vertex with a fixed spin. In its horospherical coordinates $(t,s)$~\citep*[Section~2]{DSZ10}, coupled with~$V$ so that $e^t=\psi^U$~\citep*[Lemma~2]{SZ19}, the coordinate $y^U=e^ts$ of the spin is, conditionally on~$V$, centered Gaussian with covariance~$H_U^{-1}$~\citep*[(1.8)--(1.10)]{DSZ10}. See Section~\ref{ss:root}. We define the \textbf{spin coordinate} $y=(y_x)_{x\in\Z^d}$ to be, conditionally on~$V$, a centered Gaussian field with covariance~$\widehat G$. In the transient phase, its two-point function $\E[y_xy_z]=\E\widehat G(x,z)$ is the expected Green function of~$H$~\citep*[(1.9)]{DSZ10}.
+
+In the transient phase, given~$V$, let $X$ be the continuous-time Markov chain with generator
+\begin{equation}\label{e:network}
+ \mathcal L_\psi u(x)=\beta\sum_{z\sim x}\psi_z\bigl(u(z)-u(x)\bigr)=\frac1{\psi_x}\sum_{z\sim x}c_{xz}\bigl(u(z)-u(x)\bigr),\qquad c_{xz}=\beta\psi_x\psi_z\,.
+\end{equation}
+The \textbf{jump chain} of the VRW, the sequence of its positions after $0,1,2,\ldots$ jumps, is a mixture, over~$V$ and an independent gamma variable, of Markov chains started at the origin~\citep*[Theorem~1(iii) and~(2.6)]{SZ19}. Each of these chains and the jump chain of~$X$ started at the origin have the same law after their last visits to the origin~\citep*[proof of Theorem~3]{SZ19}.
+
+We write $|\cdot|$ and $|\cdot|_1$ for the Euclidean and $\ell^1$ norms, $B_R(x)=x+K_R$, $\av$ for an arithmetic average, $\|Z\|_p=(\E|Z|^p)^{\nf1p}$, $\cF_U=\sigma(V_z:z\in U)$, $\|\cdot\|$ for the operator norm of a matrix, and $A\preceq B$ when $B-A$ is positive semidefinite. A \textbf{lattice cube} of side~$L$ is a translate $\square=z+\{0,\ldots,L\}^d$. Its vertex boundary consists of its vertices with a neighbor outside~$\square$. In statements, the arguments of a constant list the parameters it depends on, as in $C(d,\beta,p)$. In proofs, constants $C$ and~$c$ in $(0,\infty)$ may depend on~$d$, $\beta$ and the parameters in their subscripts, and may change from line to line.
+
+Let $Q=(0,1)^d$ and $U_L=(0,L)^d\cap\Z^d$. Let $\Delta_Q$ be the Laplacian on~$Q$ with zero boundary values. For a fixed potential, let $\E^\psi_x$ be the expectation of~$X$ started at~$x$ and $\tau_L$ its exit time from~$U_L$. For a Brownian motion~$\mathcal B$ on~$\R^d$, let $\E_z$ be its expectation when started at~$z$ and $\tau_Q$ its exit time from~$Q$. What we show is roughly that, for $d\geq3$, in the transient phase and for every smooth~$f$ supported in~$Q$,
+\begin{equation*}
+ L^{-2}\E^\psi_x\int_0^{\tau_L}f(L^{-1}X_t)\,dt=\E_{x/L}\int_0^{\tau_Q}f(\mathcal B_t)\,dt+O(L^{-\nf\theta3})\,,
+\end{equation*}
+where $\mathcal B$ has covariance $2Dt\Id$ at time~$t$ for a deterministic $D>0$, $\theta>0$ is an exponent, and the error term is of this order in mean square, averaged over the potential and, with weights~$\psi_x$, over the starting point $x\in U_L$.
+
+\subsection{Moments of the martingale limit}\label{ss:intro-moments}
+
+The first input for quantitative homogenization of conductances that are not uniformly elliptic is a bound on their contrast. For $c_{xy}=\beta\psi_x\psi_y$, it follows from positive and negative moments of~$\psi$. In the transient phase, $\psi$ has mean one (Proposition~\ref{p:positive-state}). \citet*[Section~2.6]{SZ19} asked whether the martingale $(\psi_0^{K_R})_{R\geq1}$ is bounded in~$L^2$ throughout the transient phase, equivalently~\citep*[Theorem~1]{SZ19} whether $\E\widehat G(0,0)<\infty$. For each~$p$, the martingale is bounded in~$L^p$ when $\beta$ is large enough, depending on~$p$, by~\citet*[Theorem~1]{DSZ10} (see~\citet*[Lemma~9]{SZ19}). \citet*[Theorems~1 and~2]{Rapenne23} proved that the martingale is uniformly integrable above the critical value, and that its analogue on supercritical Galton--Watson trees without leaves is bounded in every~$L^p$ throughout the transient phase. \citet*[Theorem~2.3]{BLPS25} proved that the martingale on~$\Z^d$ is bounded in every~$L^p$ when $d\geq4$ and $\beta$ exceeds the limit, as $m\to\infty$, of the critical values of the VRW on the slabs $\Z^{d-1}\times\{-m,\ldots,m\}$, and conjectured this for every~$\beta$ above the critical value when $d\geq3$~\citep*[Conjecture~2.5]{BLPS25}.
+
+\begin{maintheorem}[Moments of the martingale limit]\label{t:A}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then, for every $q\in[1,\infty)$,
+\begin{equation}\label{e:all-moments-main}
+ \sup_{U}\max_{x\in U}\E\bigl[(\psi_x^U)^q+(\psi_x^U)^{-q}\bigr]+\E\bigl[\psi_0^q+\psi_0^{-q}+\widehat G(0,0)^q+|y_0|^q\bigr]<\infty\,,
+\end{equation}
+where the supremum is over finite sets $U\subset\Z^d$. Moreover, there exist $c(d)>0$ and $C(d,\beta)<\infty$ such that, for every finite $U\subset\Z^d$, every $x\in U$, and every $t\geq1$,
+\begin{equation}\label{e:log-tail-main}
+ \P(|\log\psi_x^U|>t)+\P(|\log\psi_x|>t)\leq Ce^{-ct\log(2+t)}\,.
+\end{equation}
+\end{maintheorem}
+
+Theorem~\ref{t:A} answers the question of~\citet*{SZ19} and proves the conjecture of~\citet*{BLPS25}. We reduce the negative moments to positive ones by an identity of~\citet*[Lemma~4.3]{Rapenne23}, and the positive ones to tail bounds for the local time of the VRW at the origin (Lemma~\ref{l:local-time-law}). Our proof restarts the VRW when its local time at the origin reaches a large level: the local times at nearby sites are then also large, so the restarted process is only weakly reinforced near the origin, and a further doubling of the local time at the origin is unlikely.
+
+\subsection{Quantitative homogenization}\label{ss:intro-homog}
+
+In the transient phase, Theorem~\ref{t:A} and the quenched invariance principle of~\citet*{ADS15} show that the random walk~$X$ homogenizes (Remark~\ref{r:qip}). However, they give no rate. Quantitative homogenization gives rates for uniformly elliptic coefficients with a finite range of dependence~\citep*[see][]{AKM19}, and~\citet*{ArmstrongKuusi25} extended it to coefficients of high contrast. Since $c$ is built from~$\psi$, which has an infinite range of dependence, our second input is an approximation of~$c$ by conductances with a finite range of dependence, with an error that decays polynomially in this range. Theorem~\ref{t:B} makes the informal estimate of Section~\ref{ss:model} precise.
+
+\begin{maintheorem}[Quantitative homogenization]\label{t:B}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then there exist $D(d,\beta)>0$, an exponent $\theta(d)\in(0,\nf12]$, and $C(d,\beta)<\infty$ such that, for every integer $L\geq2$ and every real $f\in C_c^\infty(Q)$, the following statements hold, where $\mathcal B$ is a Brownian motion with covariance $2Dt\Id$ at time~$t$.
+\begin{enumerate}
+\item \underline{\emph{Homogenization of the Dirichlet problem}}: the functions
+\begin{equation*}
+ u_L(x)=L^{-2}\E^\psi_x\int_0^{\tau_L}f(L^{-1}X_t)\,dt
+ \quad\text{and}\quad
+ u(z)=\E_z\int_0^{\tau_Q}f(\mathcal B_t)\,dt
+\end{equation*}
+satisfy
+\begin{equation}\label{e:dirichlet-main}
+ \left(\E L^{-d}\sum_{x\in U_L}\psi_x|u_L(x)-u(x/L)|^2\right)^{\nf12}\leq C\|f\|_{C^3}L^{-\nf\theta3}\,.
+\end{equation}
+\item \underline{\emph{Homogenization of the Green function}}:
+\begin{equation}\label{e:bracket-main}
+ \E\left|L^{-(d+2)}\sum_{x,z\in U_L}f(x/L)H_{U_L}^{-1}(x,z)f(z/L)-\int_Qf(-D\Delta_Q)^{-1}f\right|
+ \leq C\|f\|_{C^3}^2L^{-\theta}\,.
+\end{equation}
+\end{enumerate}
+\end{maintheorem}
+
+The function $u_L$ and the matrix $H_{U_L}^{-1}$ are computed for a fixed potential, and we average only their errors: over the potential and, in part~(i), over starting points with weights~$\psi_x$. The ground-state transform $H(\psi v)=-\mathcal L_\psi v$ shows that $H_U^{-1}(x,z)$ is $\psi_x$ times the expected time that~$X$, started at~$x$, spends at~$z$ before it leaves~$U$, so part~(ii) also concerns occupation times of~$X$. The coefficient~$D$ is the diffusivity of~$c$, defined in Section~\ref{s:consequences}: the effective conductivity of~$c$ is $D\Id$. The exponent~$\theta$ depends only on~$d$, although the conductances are not uniformly elliptic and $\beta$ need not be large. Theorem~\ref{t:B} is a consequence of a general quantitative homogenization theorem for stationary random conductances and weights (Theorem~\ref{t:general}), which we derive in Appendix~\ref{s:homogenization} from the argument of~\citet*{ArmstrongKuusi25}, and whose hypotheses Theorem~\ref{t:A} and Propositions~\ref{p:Green-forms} and~\ref{p:hypotheses} verify.
+
+\subsection{Consequences}\label{ss:intro-remarks}
+
+Remarks~\ref{r:qip}--\ref{r:gff} are made precise in Corollaries~\ref{c:qip}--\ref{c:VRW}, whose proofs we sketch in Section~\ref{s:consequences}.
+
+\begin{remark}[Invariance principle and quantum diffusion]\label{r:qip}
+By Theorem~\ref{t:A}, the quenched invariance principle of~\citet*[Theorem~1.3 and Remark~1.5]{ADS15} applies to~$X$, whose Brownian limit has covariance $2Dt\Id$ at time~$t$. The local limit theorem of~\citet*[Theorem~1.14]{ADS16}, with the Green function bounds of Proposition~\ref{p:spatial}, shows that $N^{d-2}\E[y_0y_{\lfloor Nz\rfloor}]$ and $N^{d-2}\Cov(\psi_0,\psi_{\lfloor Nz\rfloor})$ converge, for every $z\neq0$, to the Green function of~$-D\Delta$ on~$\R^d$ at~$z$ (Corollary~\ref{c:qip}). The physics picture of the Anderson transition predicts quantum diffusion in the delocalized phase: the disorder average of the squared modulus of the Green function is asymptotic on large scales to the Green function of a diffusion~\citep*[(3.1)--(3.2)]{BH22}. For the $H^{2|2}$ model, the analogue of this quantity is the two-point function of~$y$~\citep*[(1.8)]{DSZ10}, so its asymptotics are the $H^{2|2}$ analogue of quantum diffusion, throughout the transient phase. For large~$\beta$, \citet*[Theorem~3]{DSZ10} proved quasi-diffusive upper and lower bounds on this two-point function on the three-dimensional torus. For every~$\beta$, \citet*[Theorem~1.5 and Remark~1.7]{BHS19} proved a lower bound on its Fourier transform on the torus which, with the upper bound of~\citet*{DSZ10}, sharpens their quasi-diffusive lower bound.
+\end{remark}
+
+\begin{remark}[The vertex-reinforced walk]\label{r:VRW}
+\citet*[Theorem~3]{SZ19} proved a functional central limit theorem for the sequence of sites visited by the VRW for large~$\beta$, without identifying the variance. Apart from transience, the only input of their proof that requires large~$\beta$ is a pair of moment bounds on the conductances~\citep*[(9.1)--(9.2)]{SZ19}. \citet*[Section~2.6]{SZ19} expected that $L^2$ bounds on the martingale would give the theorem throughout the transient phase. \citet*[Section~1.4]{BLPS25} noted that $L^3$ bounds suffice, which, with their Theorem~2.3, gives it in the range of~$\beta$ covered by that theorem. Theorem~\ref{t:A} supplies these bounds, and the invariance principle of Remark~\ref{r:qip} identifies the variance of each coordinate per step as $D/(d\beta\E[\psi_0\psi_{e_1}])$. An adaptation of the isomorphism theorem of~\citet*[Theorem~1.2, identity~(11) and Remark~1.4]{BHS19} to wired boundary conditions shows that, for $d\geq3$ and every $\beta>0$, the VRW spends expected time $\E\widehat G(0,x)$ at~$x$. With Theorem~\ref{t:A} and Proposition~\ref{p:cavity}(ii), the VRW is therefore transient if and only if it spends finite expected time at the origin. In particular, the two notions of recurrence discussed after~\citet*[Theorem~1.1]{BHS19} coincide. For large~$\beta$, finiteness is due to~\citet*[Corollary~1.10]{BHS19}. Corollary~\ref{c:VRW} also gives the asymptotics of the expected time spent at a distant site.
+\end{remark}
+
+\begin{remark}[Gaussian free fields]\label{r:gff}
+The physics picture predicts that, in the transient phase, the hyperbolic symmetry of the $H^{2|2}$ model is spontaneously broken and the large-scale fluctuations of the spins are massless Gaussian fields~\citep*[Sections~4.2--4.3]{DSZ10}, \citep*[Section~3]{BH22}. By Theorem~\ref{t:A}, the bounds of Section~\ref{s:spatial} and the local limit theorem of Remark~\ref{r:qip}, the fields $u\mapsto N^{\nf{d-2}2}(\psi_{\lfloor Nu\rfloor}-1)$ and $u\mapsto N^{\nf{d-2}2}y_{\lfloor Nu\rfloor}$ on~$\R^d$ converge jointly in law, in the local Sobolev space $H^{-s}_{\mathrm{loc}}(\R^d)$ for every $s>\nf{d-2}2$, to two independent Gaussian free fields with covariance $(-D\Delta)^{-1}$. Theorem~\ref{t:B}(ii) gives a polynomial rate for the joint characteristic function of their smooth averages (Corollary~\ref{c:gauss}).
+\end{remark}
+
+\begin{remark}[Positive solutions and the mixing measure]\label{r:mixing}
+\citet*[Theorem~2.3]{Gerard19} showed that every representation of the VRW, after the time change $t\mapsto\sum_x(L_x(t)^2-1)$, as a mixture of Markov jump processes is determined by a nonnegative solution of $Hu=0$. The representation is unique in the recurrent phase, on~$\Z^d$ for $d\leq2$, and, when $d\geq3$, for small and for large~$\beta$~\citep*[Proposition~2.5 and Theorem~2.4]{Gerard19}. By Theorem~\ref{t:A} and the ergodic theorem, the conductances~$c$ almost surely satisfy the hypothesis of the elliptic Harnack inequality of~\citet*[Assumption~1.6 and Corollary~1.7]{ADS16}, which then holds with one constant on all balls centered at the origin with radius above a random scale. If $Hu=0$ and $u>0$, then $h=u/\psi$ is positive and $c$-harmonic. The Harnack inequality bounds~$h$ by a constant times~$h(0)$, and, applied to $h-\inf_Bh$ and $\sup_Bh-h$ on such balls~$B$, it contracts the oscillation of~$h$ by a fixed factor from~$B$ to the ball of half the radius. So $h$ is constant. Hence, up to a constant factor, $\psi$ is the only positive solution of $Hu=0$, which, as in the proof of~\citet*[Theorem~2.4]{Gerard19}, gives uniqueness of the mixing measure of the VRW started at the origin throughout the transient phase, and so, with the recurrent case, for every $\beta>0$.
+\end{remark}
+
+\begin{remark}[The recurrent phase]\label{r:recurrent}
+In the recurrent phase, $\psi$ vanishes, and $\widehat G(0,0)^{-1}$ has the chi-squared law with one degree of freedom and is independent of $(V_x)_{x\neq0}$ (Proposition~\ref{p:cavity}(ii), from~\citet*[Theorem~3]{STZ17} and~\citet*[Lemma~2, Theorem~1(iii) and Remark~3]{SZ19}), so $y_0$ has the standard Cauchy law. For $d\geq3$, Theorem~\ref{t:A} therefore shows that the VRW is transient if and only if $\E|y_0|<\infty$. A special case of the finite-volume identity of~\citet*[Theorem~2.1]{DMR17}, passed to the limit as in~\citet*[Lemmas~3 and~6]{SZ19}, gives $\E\exp[-t\sum_xa_x\psi_x-\nf{t^2}2\sum_{x,z}a_xa_z\widehat G(x,z)]=e^{-t|a|_1}$ for finitely supported $a\geq0$ and $t\geq0$. In particular, when $\psi$ vanishes, this identity shows that $\sum_xa_xy_x$ has the Cauchy law with scale~$|a|_1$ (compare~\citet*[Corollary~5.3]{DMR17}), so averaging does not reduce the fluctuations of~$y$.
+\end{remark}
+
+\subsection{Proof strategy and sources of the ideas}\label{ss:intro-ideas}
+
+Our proof has three steps (Figure~\ref{f:dependence}). The first, the moment bound of Theorem~\ref{t:A}, is the central new step.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ box/.style={draw=black!60,rounded corners=2pt,align=center,font=\small,minimum height=2.2em,inner sep=3pt},
+ res/.style={draw=RoyalBlue,thick,rounded corners=2pt,align=center,font=\small,minimum height=2.2em,inner sep=3pt},
+ arr/.style={-{Stealth[length=4pt]},black!70},
+ node distance=5mm and 7mm]
+\node[box] (s1) {Step 1: moments\\ Sections~\ref{s:finite}--\ref{s:moments}};
+\node[box,right=of s1] (s2) {Step 2: Green function,\\ local approximation\\ Sections~\ref{ss:forms}--\ref{ss:local}};
+\node[box,right=of s2] (s3) {Step 3: homogenization\\ Theorem~\ref{t:general}};
+\node[res,right=of s3] (B) {Theorem~\ref{t:B}\\ Section~\ref{ss:thmB}};
+\node[res,below=8mm of $(s1.south)!0.5!(s2.south)$] (A) {Theorem~\ref{t:A}\\ Section~\ref{ss:logconc}};
+\node[box] (s5) at (A -| s3) {Consequences\\ Section~\ref{s:consequences}};
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (B);
+\draw[arr] (s1.south) -- (A); \draw[arr] (s2.south) -- (A);
+\draw[arr] (A) -- (s5); \draw[arr] (B) |- (s5); \draw[arr] (s2.south east) -- (s5.north west);
+\end{tikzpicture}
+\caption{The three steps of the proof.}
+\label{f:dependence}
+\end{figure}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.5em]
+\item \textbf{Moments of $\psi$ from local times (Sections~\ref{s:finite}, \ref{s:moments} and~\ref{ss:logconc}).} Conditionally on the potential on~$U\setminus\{0\}$, $\psi_0^U$ has the inverse Gaussian law with mean one and a parameter~$\lambda$ determined by that potential~\citep*[Lemma~4.1(ii), for balls]{Rapenne23}. The computation follows~\citet*[Proposition~3.4]{CZ21} and uses the marginal and conditional laws of the potential~\citep*[Lemma~5]{SZ19} (see also~\citet*{LW20}). If $T$ is the local time of the VRW at the origin when it first leaves~$U$, then the mixture representation~\citep*[Theorem~2]{ST15} and a change of reference vertex~\citep*[Remark~13]{SZ19} give $\bP(T>a)=\E e^{-(a-1)\lambda}$ (Lemma~\ref{l:local-time-law}). So tail bounds for~$T$ give moments of~$\psi$. We show that, when the local time at the origin reaches~$a$, every site of a fixed cube~$K_R$ has local time at least~$\sqrt a$, except on an event of probability at most $C_ka^{-k}$ for every~$k$. The restarted process is, after a time change, a VRW with edge weights at least the original ones, and at least~$\beta a$ on the edges of~$K_R$~\citep*[Appendix~B]{STZ17}. For these weights, a change of reference vertex bounds the $L^2$ distance between~$\sqrt{\psi_0}$ and the square root of the average of~$\psi$ over~$K_R$. The monotonicity theorem of~\citet*[Theorem~6]{PA24} bounds the expectation of this square root below by its value for the original weights, which tends to one as $R\to\infty$ (compare the proof of~\citet*[Lemma~6.2]{BLPS25}, which merges vertices by letting the weights between them tend to infinity). This gives $\bP(T>2a)\leq\varepsilon\bP(T>a)+C_ka^{-k}$, uniformly in~$U$, with $\varepsilon$ arbitrarily small, hence all moments. Letting $R$ grow with~$a$, we obtain the tail bound~\eqref{e:log-tail-main}, with the bounds of Step~2 (Section~\ref{ss:logconc}).
+
+\item \textbf{Local approximation (Sections~\ref{ss:forms}--\ref{ss:local}).} We bound quadratic forms of the Green function by the energy of a flow, adapting~\citet*[Section~14.1]{DSZ10} (see also~\citet*[Section~6]{ST15}) with our moment bounds of Proposition~\ref{p:moments} in place of their large-$\beta$ estimates, and deduce pointwise bounds from the mean-value inequality of~\citet*[Corollary~3.4]{ADS16}. Since $\psi_x^U=\E[\psi_x\mid\cF_U]$, and the increments of~$\psi^U$ as $U$ grows are those of a martingale whose bracket is the increment of~$H_U^{-1}$ (Proposition~\ref{p:reveal}(ii)), these bounds show that the local approximation $\E[\psi_x\mid\cF_{B_R(x)}]$ is within $C_pR^{-\nf{d-2}2}$ of~$\psi_x$ in~$L^p$. The conductances built from these local approximations have a finite range of dependence, the same moment bounds as~$c$, and ratios to~$c$ within $C_qR^{-\nf{d-2}2}$ of one in~$L^q$ (Proposition~\ref{p:hypotheses}).
+
+\item \textbf{Homogenization (Appendix~\ref{s:homogenization} and Section~\ref{ss:thmB}).} The general homogenization theorem, Theorem~\ref{t:general}, is a lattice version of the high-contrast homogenization theory of~\citet*{ArmstrongKuusi25} (see also~\citet*{AKL26}). In its proof, we measure the conductances on each cube by two coarse-grained matrices, from a Dirichlet and a Neumann problem~\citep*[Section~2.3]{ArmstrongKuusi25}. These matrices coincide, up to inversion, when the conductances are constant. They go back to~\citet*{AS16} and~\citet*{AM16} (see also~\citet*{AKM19}) and were used on the lattice by~\citet*{AD18} and~\citet*{Dario19}. For conductances with a finite range of dependence and moments of a fixed order, \citet*[Theorem~6.1]{ArmstrongKuusi25} as stated gives only a logarithmic rate. However, its proof gives a polynomial rate once it uses that the average of the coarse-grained matrices of $N$ subcubes whose side exceeds the range of dependence is within $CN^{-\nf12}$ of its mean. We take one estimate from their proof, which they derive from weak norms of the gradient and the flux. It bounds the gap between the mean of one coarse-grained matrix and the inverse of the mean of the other by the variances of these matrices and by the decrease of the gap across scales. We state its lattice version, sketch its transcription, and prove the other estimates: the concentration of averages of the coarse-grained matrices over subcubes, the bound of their variances, and the geometric decay of the gap. We transfer the rate by comparing, on a single cube of side~$L$, the coarse-grained matrices of the conductances with those of their approximations whose range of dependence is of order~$L^t$ for some $t<1$. We then obtain the homogenization of the Dirichlet problem and of the Green function by a two-scale expansion~\citep*{AKM19}, with a correction for the random weights in the source. The constants of the iteration across scales depend only on~$d$ once the coarse-grained matrices are close to a multiple of the identity, which happens at a scale that depends on the law of the conductances. Hence the exponent depends only on~$d$ and the rate of approximation. Theorem~\ref{t:B} is the case of the conductances $c_{xy}=\beta\psi_x\psi_y$ and the weights~$\psi$, in which Proposition~\ref{p:Green-forms} controls the random part of the source~$\psi f$.
+\end{enumerate}
+
+\subsection{Relation to previous work}\label{ss:related}
+
+\citet*{DS10} proved localization of the $H^{2|2}$ model for small~$\beta$, and~\citet*{DSZ10} proved that, when $d=3$ and $\beta$ is large, $\E\cosh^n(t_x-t_z)\leq2$ for all sites $x$ and~$z$ and every $n\leq\beta^{\nf18}$, uniformly in the volume, where $t$ is the horospherical coordinate. \citet*{ST15} derived from these estimates that the VRW is recurrent for small~$\beta$ and, when $d\geq3$, transient for large~$\beta$. \citet*{SZ20} represented the potential through hitting times of interacting Brownian motions with drift. \citet*{BHS19} related hyperbolic sigma models to the VRW through an isomorphism theorem and proved that in two dimensions the expected time spent at the origin is infinite for every~$\beta$. \citet*{HZ26} extended the monotonicity theorem of~\citet*{PA24} to jointly convex functions. \citet*{BH22} surveyed hyperbolic sigma models and their relation to the VRW. Most exact identities of Section~\ref{s:finite} are due to~\citet*{STZ17}, \citet*{SZ19}, \citet*{LW20}, \citet*{Rapenne23} and~\citet*{SZ20}.
+
+For random walks among random conductances, see the survey of~\citet*{Biskup11}. \citet*{KS26} proved the quenched functional central limit theorem for the variable-speed walk under the critical first-moment condition on the conductances and their inverses. However, here Theorem~\ref{t:A} gives moments of every order, so the weaker hypothesis of the quenched invariance principle of~\citet*[Theorem~1.3]{ADS15} suffices. \citet*{AN19} obtained quantitative homogenization for degenerate random conductances under a spectral gap assumption on their law, and~\citet*{AD18} obtained it on supercritical percolation clusters. Here, our approximations of~$c$ with a finite range of dependence provide the decorrelation input for the argument of~\citet*{ArmstrongKuusi25}, and we transfer the rate to~$c$.
+
+Gaussian free field limits obtained by homogenizing a random walk representation of the covariance go back to~\citet*{NS97} and~\citet*{GOS01} for gradient interface models (see also~\citet*{CR24}). For other models with a continuous symmetry in $d\geq3$, \citet*{BCH24} and~\citet*{DW24} proved at low temperature that correlations decay like those of the massless free field. In the transient phase, given~$V$, the field $y^U/\psi$ is the discrete Gaussian free field on~$U$ with conductances~$c$ and zero boundary values, and Theorem~\ref{t:A} verifies the moment condition of the quenched scaling limit theorem of~\citet*[Theorem~1.11]{ASS25} for such fields. Our Gaussian limits in Corollary~\ref{c:gauss} come from the convergence of a martingale bracket. \citet*{CN21} used martingale central limit theorems in the same way for the partition function of the directed polymer, and~\citet*{BLPS25} interpreted $(\psi^U)$ as the partition function of a polymer.
+
+\subsection{Formalization}\label{ss:lean}
+
+Theorems~\ref{t:A} and~\ref{t:B} and the eighteen numbered results of Sections~\ref{s:finite}--\ref{s:consequences} and Appendix~\ref{s:homogenization} are formalized in the Lean~4 proof assistant~\citep*{MouraUllrich21} with the Mathlib library~\citep*{Mathlib20}, at \url{https://github.com/nitromannitol/Vertex-Reinforced-Walk-Homogenization}. The repository contains this version of the text in its directory~\texttt{paper}. Each of these twenty results is a Lean theorem with a complete proof that depends only on the three standard axioms of Lean: propositional extensionality, the axiom of choice and the soundness of quotients. In these theorems, the results that we cite enter as explicit hypotheses, each in the form in which we use it. They are the mixture representation of~\citet*[Theorem~2]{ST15} in the rooted form of~\citet*[Theorem~B]{SZ19}, the positivity of~$\psi$ in the transient phase and its vanishing in the recurrent phase~\citep*[Theorem~2 and Proposition~3]{SZ19}, the monotonicity theorem of~\citet*[Theorem~6]{PA24}, the Burkholder--Davis--Gundy inequality, the mean-value inequality of~\citet*[Corollary~3.4]{ADS16}, Wiener's maximal ergodic theorem, the weighted Sobolev inequality~\eqref{e:weighted-Sobolev}, the estimate of~\citet*{ArmstrongKuusi25} stated in~\eqref{e:weak-input-hc}--\eqref{e:weak-input}, the interior Schauder estimate, the quenched invariance principle of~\citet*[Theorem~1.3]{ADS15}, the local limit theorem of~\citet*[Theorem~1.14]{ADS16}, the multiparameter ergodic theorem, Rellich's theorem, the consequence of the Dambis--Dubins--Schwarz theorem used in~\eqref{e:cf-bound}, the adaptation of the isomorphism theorem of~\citet*[Theorem~1.2]{BHS19} to wired boundary conditions, and the mixture representation of the jump chain of~\citet*[Theorem~1(iii)]{SZ19}. The formalization also proves these sixteen results in these forms, and it proves each of the twenty results without them as hypotheses. Apart from conventions of the encoding, such as moments with values in $[0,\infty]$, the formal statements differ from ours in three places, each of which strengthens the statement: the formal Theorem~\ref{t:B} also asserts that $D$ is the diffusivity~\eqref{e:diffusivity}, parts~(iii) and~(iv) of Corollary~\ref{c:gauss} hold for every exponent $\theta\in(0,\nf12]$ for which Theorem~\ref{t:B}(ii) holds, and Lemma~\ref{l:diffusivity} assumes neither $d\geq3$, nor $M\geq2$, nor the approximation hypothesis~(H2). The repository compares each formal statement with ours.
+
+\subsection*{Use of artificial intelligence}
+
+The statements, proofs and exposition of this text, its figures, the simulations behind Figure~\ref{f:phases} and the Lean formalization of Section~\ref{ss:lean} were written by AI agents, primarily Claude (Anthropic), under human direction. Large language models were also used to explore questions arising in the proofs, to check the arguments and the cited results, and to audit drafts. The text lists no authors.
+
+\subsection*{Acknowledgments}
+
+We thank Margherita Disertori for bringing this problem to our attention at the conference Statistical Mechanics of Lattice Systems (Brin Mathematics Research Center, University of Maryland, March 2--6, 2026), and Tyler Helmuth for a helpful discussion.
+
+\section{Exact identities}\label{s:finite}
+
+In this section we collect the identities behind the two inputs of quantitative homogenization. The two main ones are the inverse Gaussian law of~$\psi_x^U$ given the potential off~$x$ and a continuous martingale with terminal value~$\psi^U$ and terminal bracket~$H_U^{-1}$. We bound the parameter of the first in Section~\ref{s:moments} through the local times of the VRW, and Section~\ref{s:spatial} uses the second to turn bounds on the Green function into bounds on the error of the local approximation. Most of these identities follow from the Schur complement factorization of~\citet*[Section~5.1]{SZ19}, found independently by~\citet*{LW20}.
+
+\subsection{Deleting one vertex}
+
+We recall the law of the potential on a finite graph and factor it at one vertex, which gives the inverse Gaussian law of~$\psi$ at this vertex given the potential elsewhere.
+
+Let $I$ be a finite set, let $W$ be a symmetric $I\times I$ matrix with nonnegative entries, possibly with nonzero diagonal entries. Let $\eta\in[0,\infty)^I$. For $v\in\R^I$, let $H=\diag(v)-W$ and define
+\begin{equation}\label{e:finite-density}
+ \nu_{W,\eta}(dv)=(2\pi)^{-\nf{|I|}{2}}\one_{\{H>0\}}(\det H)^{-\nf12}
+ \exp\left[-\frac12\one^{\mathsf T}H\one-\frac12\eta^{\mathsf T}H^{-1}\eta+\one^{\mathsf T}\eta\right]dv\,.
+\end{equation}
+This law was introduced by~\citet*[Theorem~1]{STZ17} for $\eta=0$. For general~$\eta$ it is due to an unpublished note of G.~Letac, and it is stated and proved in~\citet*[Lemma~4]{SZ19} and~\citet*[Theorem~2.2]{LW20}. We call $v$, a random vector with law~$\nu_{W,\eta}$, the potential, $\eta$ the \textbf{boundary term} and $H^{-1}$ the Green function. We write $\psi=H^{-1}\eta$.
+
+For $\lambda\geq0$ let
+\begin{equation}\label{e:k-density}
+ k_\lambda(s)=\frac{\one_{\{s>0\}}}{\sqrt{2\pi s}}
+ \exp\left[-\frac12\left(s+\frac{\lambda^2}{s}\right)+\lambda\right]\,.
+\end{equation}
+For every $a>-\nf12$,
+\begin{equation}\label{e:k-transform}
+ \int_0^\infty e^{-as}k_\lambda(s)\,ds
+ =(1+2a)^{-\nf12}e^{-\lambda(\sqrt{1+2a}-1)}\,,
+\end{equation}
+by the Cauchy--Schl\"omilch substitution $u=\sqrt s-\lambda/\sqrt s$ for $a=0$ and by rescaling~$s$ in general. In particular, $k_\lambda$ is a probability density, and $k_0$ is the chi-squared density with one degree of freedom.
+
+A positive definite matrix with nonpositive off-diagonal entries has a nonnegative inverse. Indeed, conjugating it by the inverse square root of its diagonal gives $\Id-N$ with $N$ symmetric and $N\geq0$ entrywise. By the Perron--Frobenius theorem, the spectral radius of~$N$ is its largest eigenvalue, which is less than one since $\Id-N$ is positive definite, and $(\Id-N)^{-1}=\sum_{k\geq0}N^k$. We fix $i\in I$, let $J=I\setminus\{i\}$, and write subscripts for restrictions of vectors and matrices. Let $w=W_{Ji}$ and
+\begin{equation}\label{e:one-Schur}
+ H=\begin{pmatrix}H_{JJ}&-w\\-w^{\mathsf T}&v_i-W_{ii}\end{pmatrix},\qquad
+ s=v_i-W_{ii}-w^{\mathsf T}H_{JJ}^{-1}w,\qquad
+ \lambda=\eta_i+w^{\mathsf T}H_{JJ}^{-1}\eta_J\,.
+\end{equation}
+
+Substituting the Schur complement formulas $\det H=(\det H_{JJ})s$ and $\eta^{\mathsf T}H^{-1}\eta=\eta_J^{\mathsf T}H_{JJ}^{-1}\eta_J+\lambda^2/s$ into~\eqref{e:finite-density}, we obtain the factorization
+\begin{equation*}
+ \nu_{W,\eta}(dv)=\nu_{W_{JJ},\eta_J+w}(dv_J)k_\lambda(s)\,ds\,.
+\end{equation*}
+In particular, conditionally on the potential~$v_J$ off~$i$, the Schur complement~$s$ has density~$k_\lambda$. This is the conditional law of~\citet*[Lemma~5(ii)]{SZ19} and~\citet*[Proposition~4.3]{LW20}. We call $\lambda$ the \textbf{conditional boundary term} at~$i$. If $H>0$, then $H_{JJ}^{-1}\geq0$, so $\lambda\geq\eta_i$. Induction on~$|I|$ shows that~\eqref{e:finite-density} is a probability density and gives the \textbf{marginal formula}: for every $I_1\subset I$, the restriction of $v$ to~$I_1$ has law $\nu_{W_{I_1I_1},\eta_{I_1}+W_{I_1,I\setminus I_1}\one}$~\citep*[Lemmas~4 and~5(i)]{SZ19}, \citep*[Proposition~4.2]{LW20}.
+
+The \textbf{interaction graph} of~$W$ has vertex set~$I$ and joins distinct vertices $j$ and~$k$ when $W_{jk}>0$. We suppose that every connected component of the interaction graph contains a vertex with a positive boundary term. Then the series above shows that $\psi=H^{-1}\eta$ is strictly positive. For $\lambda>0$, the \textbf{inverse Gaussian law} $\IG(1,\lambda)$ is the law of $\lambda/S$ when $S$ has density~$k_\lambda$. Its density is
+\begin{equation}\label{e:IG-density}
+ f_\lambda(x)=\sqrt{\frac{\lambda}{2\pi x^3}}
+ e^{-\lambda(x-1)^2/(2x)}\one_{\{x>0\}}\,.
+\end{equation}
+Block inversion in~\eqref{e:one-Schur} and the factorization give
+\begin{equation}\label{e:IG-conditional}
+ \psi_i=\lambda/s,
+ \qquad H^{-1}(i,i)=s^{-1},
+ \qquad \Law(\psi_i\mid v_J)=\IG(1,\lambda)\,,
+\end{equation}
+where $\lambda=s\psi_i>0$. \citet*[Lemma~4.1(ii)]{Rapenne23} proved this conditional law for balls centered at~$i$ in graphs with constant weights, with wired boundary conditions, by a computation that is essentially that of~\citet*[Proposition~3.4]{CZ21}. However, the proof applies to every finite graph.
+
+A random variable $\xi$ with law $\IG(1,\lambda)$ satisfies, for every real~$p$,
+\begin{equation}\label{e:IG-moments}
+ \E \xi=1,\qquad \E(\xi-1)^2=\lambda^{-1},\qquad
+ \E \xi^p=\E \xi^{1-p}\,,
+\end{equation}
+where the last identity follows from $xf_\lambda(x)=x^{-2}f_\lambda(1/x)$. For every $p>1$, there exists $C_p<\infty$ such that, for every $\lambda>0$,
+\begin{equation}\label{e:IG-power}
+ \E \xi^p\leq C_p(1+\lambda^{1-p})\,.
+\end{equation}
+Indeed, $\E\xi^p=\E\xi^{1-p}=\lambda^{1-p}\E S^{p-1}$ with $S=\lambda/\xi$, and $\E e^{S/(4\max\{1,\lambda\})}\leq\sqrt2e^{\nf12}$ by~\eqref{e:k-transform}.
+
+For $a\in[0,\infty)^I$, let $\alpha_i=\sqrt{1+2a_i}$. The change of variables $H\mapsto\diag(\alpha)H\diag(\alpha)$ in~\eqref{e:finite-density} gives
+\begin{equation}\label{e:finite-Laplace}
+ \E e^{-\sum_i a_iv_i}
+ =\prod_i\alpha_i^{-1}
+ \exp\left[\frac12(\one^{\mathsf T}W\one-\alpha^{\mathsf T}W\alpha)+\eta^{\mathsf T}(\one-\alpha)\right]\,.
+\end{equation}
+This formula is due to~\citet*[Proposition~1]{STZ17} for $\eta=0$ and to~\citet*[Lemma~4]{SZ19} in general, and the change of variables is the scaling of~\citet*[Corollary~1]{STZ17}. In particular, taking $a$ supported at a single vertex~$i$ shows that $v_i-W_{ii}$ has density $k_{\eta_i+\sum_{j\neq i}W_{ij}}$~\citep*[Corollary~B(i)]{SZ20}, which has exponential tails.
+
+Under the same assumption on the interaction graph, $\psi$ has positive and negative moments of every order. Indeed, iterating $v_j\psi_j\geq\eta_j+W_{jk}\psi_k$ along a path in the interaction graph from~$j$ to a vertex with a positive boundary term, we bound $\psi_j^{-1}$ by a constant times a product of entries of~$v$. The identity $\E \xi^p=\E \xi^{1-p}$, applied conditionally on $v_{I\setminus\{j\}}$ as in~\citet*[Lemma~4.3]{Rapenne23}, gives the positive moments.
+
+On the lattice, with $\eta^U$ as in~\eqref{e:H-h} and $\operatorname{Adj}_U$ the restriction of~$\operatorname{Adj}$ to $U\times U$, the laws $\nu_{\beta\operatorname{Adj}_U,\eta^U}$ over finite sets~$U$ are consistent by the marginal formula, and for them~\eqref{e:finite-Laplace} reduces to~\eqref{e:lattice-law}. Hence the restriction of $V$ to~$U$ has law $\nu_{\beta\operatorname{Adj}_U,\eta^U}$, and $V$ is one-dependent, hence ergodic~\citep*[Lemma~1, Section~4.2, and Propositions~1 and~3]{SZ19}.
+
+\subsection{The continuous martingale and its bracket}
+
+The inverse Gaussian law~\eqref{e:IG-conditional} is the law of the value of a Brownian motion started at one when it first meets the line $t\mapsto\lambda t$. By revealing the potential one vertex at a time and concatenating these Brownian motions, we realize~$\psi$ as the terminal value of a continuous martingale whose terminal bracket is the Green function.
+
+\begin{proposition}[Continuous martingale and its bracket]\label{p:reveal}
+The following statements hold.
+\begin{enumerate}
+\item Let $W$ and~$\eta$ be as in~\eqref{e:finite-density}. We suppose that every connected component of the interaction graph of~$W$ contains a vertex with a positive boundary term. Then there exist a probability space carrying a random vector $v$ with law~$\nu_{W,\eta}$, a deterministic $T<\infty$, and a continuous martingale $(M_t)_{0\leq t\leq T}$ with values in~$\R^I$, such that $M_0=\one$, $M_T=H^{-1}\eta$, and the quadratic covariation matrix of~$M$ at time~$T$ is~$H^{-1}$, where $H=\diag(v)-W$.
+\item Let $d\geq1$ and $\beta>0$. Let $U\subset U_1$ be finite subsets of~$\Z^d$. Then there exist a probability space carrying a copy of the restriction of~$V$ to~$U_1$, a filtration whose initial $\sigma$-algebra contains the $\sigma$-algebra generated by this copy on~$U$, a deterministic $T<\infty$, and a continuous martingale $(M_t)_{0\leq t\leq T}$ for this filtration with values in~$\R^U$, such that $M$ starts at zero, its value at time~$T$ is the restriction of $\psi^{U_1}-\psi^U$ to~$U$, and its quadratic covariation matrix at time~$T$ is $(H_{U_1}^{-1})_{UU}-H_U^{-1}$. Moreover, for every $x,z\in\Z^d$, the variables $\psi_x^U\psi_z^U$ and~$H_U^{-1}(x,z)$ are integrable, and
+\begin{equation}\label{e:finite-covariance}
+ \Cov(\psi_x^U,\psi_z^U)=\E H_U^{-1}(x,z)\,.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+Part~(i) is due to~\citet*[Lemma~1(iii) and Theorem~1(i)]{SZ20}, who ran all coordinates at once. However, we reveal one vertex at a time. The first assertion of part~(ii) was stated without proof in~\citet*[Section~9]{SZ20}, and~\eqref{e:finite-covariance} follows from~\citet*[Theorem~1(ii) and Proposition~9]{SZ19}.
+
+\begin{proof}
+We reveal the potential one vertex at a time. For the set~$J$ of revealed vertices, let $G_J$, extended by zero outside $J\times J$, and~$\psi^J$, extended by one outside~$J$, be the Green function and the vector~$\psi$ of the restriction of~$v$ to~$J$, whose law is given by the marginal formula. When the next vertex~$i$ is revealed, \eqref{e:one-Schur} for the restriction to $J\cup\{i\}$, with $w=W_{Ji}$, and block inversion give, for $a_i=1$, $a_J=G_Jw$ and $a=0$ elsewhere,
+\begin{equation}\label{e:reveal-increments}
+ \psi^{J\cup\{i\}}-\psi^J=a(\xi-1),\qquad
+ G_{J\cup\{i\}}-G_J=s^{-1}aa^{\mathsf T},
+ \qquad \xi=\lambda/s\,,
+\end{equation}
+where, conditionally on~$v_J$, $s$ has density~$k_\lambda$ with $\lambda>0$. Let $B$ be a Brownian motion independent of~$v_J$. Let $\tau=\inf\{t:1+B_t=\lambda t\}$. Since $\tau$ has the classical first-passage density $(2\pi t^3)^{-\nf12}e^{-(1-\lambda t)^2/(2t)}$, the variable $1/\tau$ has density~$k_\lambda$, and we may take $s=1/\tau$. The process $1+B_{t\wedge\tau}$ is a nonnegative uniformly integrable martingale with terminal value $\lambda\tau=\xi$ and terminal quadratic variation $\tau=s^{-1}$, so $aB_{t\wedge\tau}$ has the increments~\eqref{e:reveal-increments} as terminal value and terminal bracket. Concatenating these constructions from $J=\emptyset$ to $J=I$, each time-changed deterministically onto a fixed finite interval, proves part~(i), and starting with $J=U$ for the restriction of $V$ to~$U_1$, with the potential on~$U$ revealed at time zero, proves the first assertion of part~(ii). For~\eqref{e:finite-covariance}, we take expectations of the terminal bracket in part~(i) for the restriction of $V$ to~$U$. The martingale is square integrable since $\psi^U$ has moments of every order.
+\end{proof}
+
+By the first identity in~\eqref{e:reveal-increments} and $\E \xi=1$, revealing the vertices of $U_1\setminus U$ one at a time, we obtain $\psi_x^U=\E[\psi_x^{U_1}\mid\cF_U]$ for all finite sets $U\subset U_1$ and every $x\in\Z^d$.
+
+\subsection{The diagonal of the Green function}
+
+Letting the volume grow in the factorization at one vertex, we obtain the conditional laws of~$\psi_o$ and of~$\widehat G(o,o)$ given the potential off~$o$. In the transient phase, the conditional law of~$\psi_o$ is again inverse Gaussian. Its mean one gives the identity $\psi_x^U=\E[\psi_x\mid\cF_U]$, which for $U=B_R(x)$ is the local approximation of~$\psi_x$ used in Section~\ref{s:spatial}, and the identity $\E \xi^p=\E \xi^{1-p}$ reduces negative moments of~$\psi$ to positive ones.
+
+\begin{proposition}[Law of the diagonal of the Green function]\label{p:cavity}
+Let $d\geq1$, $\beta>0$, and $o\in\Z^d$. Then there exist random variables $A$ and $\lambda\geq0$, measurable with respect to $\cF_{\Z^d\setminus\{o\}}$, such that
+\begin{equation}\label{e:infinite-cavity}
+ \widehat G(o,o)^{-1}=V_o-A,\qquad \psi_o=\lambda\widehat G(o,o),\qquad
+ \Law\bigl(V_o-A\bigm|\cF_{\Z^d\setminus\{o\}}\bigr)=k_\lambda(s)\,ds\,,
+\end{equation}
+and, for every increasing sequence of finite sets exhausting~$\Z^d$, the variables $\psi_o^U$ converge almost surely to~$\psi_o$ along this sequence. Moreover, the following statements hold.
+\begin{enumerate}
+\item If the VRW is transient, then $\lambda>0$, and the conditional law of~$\psi_o$ given $\cF_{\Z^d\setminus\{o\}}$ is $\IG(1,\lambda)$.
+\item If the VRW is recurrent, then $\widehat G(o,o)^{-1}$ is independent of $\cF_{\Z^d\setminus\{o\}}$ and has the chi-squared law with one degree of freedom.
+\end{enumerate}
+\end{proposition}
+
+In the transient phase,~\eqref{e:infinite-cavity} and part~(i) are due to~\citet*[Lemma~4.2]{Rapenne23}, and part~(ii) follows from~\citet*[Theorem~3]{STZ17} and~\citet*[Lemma~2, Theorem~1(iii) and Remark~3]{SZ19}.
+
+\begin{proof}
+Let $(U_n)_n$ be an increasing sequence of finite sets containing~$o$ and exhausting~$\Z^d$. By~\eqref{e:one-Schur} at~$o$ for the restriction of $V$ to~$U_n$, there are $\cF_{U_n\setminus\{o\}}$-measurable $A_n$ and~$\lambda_n$ such that $H_{U_n}^{-1}(o,o)^{-1}=V_o-A_n$ and $\psi_o^{U_n}=\lambda_nH_{U_n}^{-1}(o,o)$, and, by the factorization and~\eqref{e:k-transform}, for every $t\geq0$,
+\begin{equation*}
+ \E\bigl[e^{-tV_o}\bigm|\cF_{U_n\setminus\{o\}}\bigr]
+ =e^{-tA_n}(1+2t)^{-\nf12}e^{-\lambda_n(\sqrt{1+2t}-1)}\,.
+\end{equation*}
+As $n\to\infty$, $A_n$ increases to $A=V_o-\widehat G(o,o)^{-1}$, and, by martingale convergence, the left side converges almost surely to $\E[e^{-tV_o}\mid\cF_{\Z^d\setminus\{o\}}]>0$. Hence $\lambda_n$ converges to a finite~$\lambda$, and $V_o-A$ has conditional law $k_\lambda(s)\,ds$ given $\cF_{\Z^d\setminus\{o\}}$, which determines~$\lambda$. Thus $\lim_n\psi_o^{U_n}=\lambda\widehat G(o,o)$ does not depend on the exhaustion, and along the cubes it is~$\psi_o$. In the transient phase, $\psi_o>0$ by~\citet*[Proposition~3]{SZ19}, so $\lambda>0$ and $\psi_o=\lambda/(V_o-A)$ has conditional law $\IG(1,\lambda)$. In the recurrent phase, $\psi_o=0$, so $\lambda=0$, and the conditional law of $V_o-A=\widehat G(o,o)^{-1}$ given $\cF_{\Z^d\setminus\{o\}}$ is the deterministic law $k_0(s)\,ds$.
+\end{proof}
+
+\begin{proposition}[The martingale limit in the transient phase]\label{p:positive-state}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then the following statements hold.
+\begin{enumerate}
+\item The field $\psi$ is stationary and ergodic, and $\E \psi_x=1$ for every $x\in\Z^d$.
+\item For every finite set $U\subset\Z^d$ and every $x\in\Z^d$,
+\begin{equation}\label{e:conditional-infinite}
+ \psi_x^U=\E[\psi_x\mid\cF_U]\,.
+\end{equation}
+\item For every $x\in\Z^d$ and every real~$p$, we have $\E \psi_x^p=\E \psi_x^{1-p}$, as an identity in $[0,\infty]$.
+\end{enumerate}
+\end{proposition}
+
+We follow the proof of~\citet*[Theorem~1]{Rapenne23}, which gives $\E\psi_x=1$ and, along balls, part~(ii). Stationarity and ergodicity are due to~\citet*[Proposition~3]{SZ19}, and part~(iii) is the infinite-volume form of~\citet*[Lemma~4.3]{Rapenne23}.
+
+\begin{proof}
+By Proposition~\ref{p:cavity}(i), conditioning on $\cF_{\Z^d\setminus\{x\}}$ and applying~\eqref{e:IG-moments}, we obtain $\E \psi_x=1$ and part~(iii). The variables $\psi_x^{K_R}$ are nonnegative, have mean one, and converge almost surely to~$\psi_x$, so they converge in~$L^1$ by Scheff\'e's lemma, and the martingale identity $\psi_x^U=\E[\psi_x^{U_1}\mid\cF_U]$ for $U\subset U_1$ passes to the limit, which proves part~(ii). Since $\psi$ does not depend on the exhaustion, it is translation covariant, hence a stationary and ergodic factor of~$V$.
+\end{proof}
+
+\subsection{Change of reference vertex, the spin coordinate, and monotonicity}\label{ss:root}
+
+Joining an extra vertex, the root, to every vertex by an edge whose weight is the boundary term makes~$\nu_{W,\eta}$ the marginal of a law with zero boundary term on the larger graph. Every vertex of this graph can then serve as the reference vertex, at which~$\psi$ equals one. Changing it is how we relate~$\psi$ to the VRW in Section~\ref{s:moments}. The law of~$\psi$ is also monotone in the edge weights: linear combinations of~$\psi$ with deterministic nonnegative coefficients do not increase in the convex order as the weights increase.
+
+Let $I$, $W$ with zero diagonal, and~$\eta$ be as in~\eqref{e:finite-density}, with every connected component of the interaction graph containing a vertex with a positive boundary term. We extend $W$ to $I\cup\{r\}$ by $W_{ir}=W_{ri}=\eta_i$ and $W_{rr}=0$. The \textbf{rooted graph}~\citep*[Section~6]{ST15} is the interaction graph of this extension, with edge weights~$W$, and $r$ is its \textbf{root}. By the assumption, it is connected. We write $E_W^r$ for the expectation under~$\nu_{W_{II},\eta}$, and set $\psi_r=1$. Every finite connected graph with positive weights~$W$ on its edges and a vertex~$o$ is of this form, with $o$ in the role of~$r$. Indeed, it is the rooted graph of the restriction of~$W$ to the other vertices and the boundary term $(W_{jo})_{j\neq o}$. We then call it the graph \textbf{rooted at}~$o$. We write $E_W^o$ for the corresponding expectation. With $t_i=\log \psi_i$ and $t_r=0$, the equation $H\psi=\eta$ gives
+\begin{equation}\label{e:log-transform}
+ v_i=\sum_{j\neq i}W_{ij}e^{t_j-t_i}\,,
+\end{equation}
+where $j$ ranges over $I\cup\{r\}$. The matrix $D_\psi HD_\psi$, where $D_\psi=\diag(\psi)$, is the Laplacian of the rooted graph with conductances $W_{ij}\psi_i\psi_j$, grounded at~$r$. This conjugation goes back to~\citet*[(1.3)--(1.5)]{DS10} and~\citet*[(1.9)--(1.10)]{DSZ10}. Since the grounded Laplacian is positive definite, the change of variables~\eqref{e:log-transform} of~\citet*[Section~6]{STZ17} maps $\R^I$ onto $\{H>0\}$, with absolute Jacobian $\det H$. With the matrix-tree theorem, it gives the density of~$t$ found by~\citet*[Theorem~2 and Section~6]{ST15},
+\begin{equation}\label{e:log-density}
+ q_W^r(t)=(2\pi)^{-\nf{|I|}{2}}e^{-\sum_{i\neq r}t_i}
+ \sqrt{\mathcal D_W(t)}
+ e^{-\sum_{\{i,j\}}W_{ij}(\cosh(t_i-t_j)-1)}\,,
+\end{equation}
+where the sum in the exponent runs over the edges, $\mathcal D_W(t)=\sum_T\prod_{\{i,j\}\in T}W_{ij}e^{t_i+t_j}$, and $T$ ranges over the spanning trees.
+
+For the rooted graph and $o\in I$, since a spanning tree has $|I|$ edges, the substitution $t_i\mapsto t_i-t_o$ in~\eqref{e:log-density} gives the formula of~\citet*[Remark~13]{SZ19} for a \textbf{change of reference vertex} from $r$ to~$o$: for every nonnegative measurable function~$F$,
+\begin{equation}\label{e:root-change}
+ E_W^oF(\psi)=E_W^r\left[\psi_oF\big((\psi_i/\psi_o)_i\big)\right]\,.
+\end{equation}
+
+Conditionally on~$t$, let $\sigma$ be a centered Gaussian vector with precision matrix $D_\psi HD_\psi$, so that $y=D_\psi\sigma$ has covariance~$H^{-1}$. Then $(t,\sigma)$ has the density of the $H^{2|2}$ model with magnetic field~$\eta$ in horospherical coordinates, and $y$, which we also call the \textbf{spin coordinate}, is the Cartesian $y$-coordinate of the spin~\citep*[Sections~2.2--2.3 and~(2.7)]{DSZ10}, where $\sigma$ is denoted by~$s$, as in Section~\ref{ss:model}.
+
+For a finite $U\subset\Z^d$, the \textbf{wired graph} of~$U$~\citep*[Definition~2]{SZ19} is the rooted graph of $\beta\operatorname{Adj}_U$ and~$\eta^U$, with root denoted~$\delta$. Its potential rooted at~$\delta$ has the law $\nu_{\beta\operatorname{Adj}_U,\eta^U}$ of the restriction of $V$ to~$U$, and we take it equal to this restriction, so that its vector~$\psi$ is~$\psi^U$. We write $y^U$ for its spin coordinate, which conditionally on~$V$ is centered Gaussian with covariance~$H_U^{-1}$.
+
+Let $\tilde v$ have law $\nu_{W,0}$ on $I\cup\{r\}$, with $W$ extended as above. Let $\widetilde H=\diag(\tilde v)-W$. By the marginal formula and block inversion, the restriction of~$\tilde v$ to~$I$ has law $\nu_{W_{II},\eta}$, and $\widetilde H^{-1}(r,j)/\widetilde H^{-1}(r,r)=(H^{-1}\eta)_j$ for $j\in I$, where $H$ is the restriction of~$\widetilde H$ to~$I$. Hence, since the rooted graph is connected, the monotonicity theorem of~\citet*[Theorem~6]{PA24} (see also~\citet*[Theorem~A]{HZ26}) shows that, for every deterministic $\rho\in[0,\infty)^I$ and every nonnegative convex function $F:\R\to\R$, increasing the edge weights, including those of the root edges, does not increase $E_W^rF(\sum_i\rho_i\psi_i)$. Applying this, for $\varepsilon\in(0,1]$, to the convex function that equals $(\sqrt x-1)^2$ on $[\varepsilon,\infty)$ and its tangent line at~$\varepsilon$ on $(-\infty,\varepsilon)$, we obtain, by monotone convergence as $\varepsilon\downarrow0$, the same conclusion for $(\sqrt x-1)^2$ on $[0,\infty)$. Since $E_W^r\psi_i=1$ for every~$i$ by~\eqref{e:IG-conditional} and~\eqref{e:IG-moments}, it follows that, for every probability vector~$\rho$ on~$I$ and all edge weights $W_1\geq W$,
+\begin{equation}\label{e:sqrt-monotonicity}
+ E_{W_1}^r\sqrt{\sum_i\rho_i\psi_i}
+ \geq E_W^r\sqrt{\sum_i\rho_i\psi_i}\,.
+\end{equation}
+
+\section{Moments of the martingale limit via local times}\label{s:moments}
+
+In this section, $d\geq3$ and $\beta$ lies in the transient phase, except in two lemmas on the VRW: the formula for its local time at the origin (Lemma~\ref{l:local-time-law}) holds on every finite connected graph, and the bound on its local times on a block (Lemma~\ref{l:profile}) holds for every $d\geq1$ and $\beta>0$. We prove the moment bounds of Theorem~\ref{t:A} for~$\psi^U$ and~$\psi$ (Proposition~\ref{p:moments}), which bound the contrast of the conductances. By~\eqref{e:IG-conditional}, \eqref{e:IG-power} and Lemma~\ref{l:local-time-law}, the positive moments of~$\psi_0^U$ follow from tail bounds, uniform in~$U$, for the local time of the VRW at the origin when it first leaves~$U$, which we prove by restarting the VRW when this local time reaches a given level (Section~\ref{ss:restart}).
+
+\begin{proposition}[Moments of the martingale limit]\label{p:moments}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then, for every $q\geq1$, the following statements hold.
+\begin{enumerate}
+\item We have
+\begin{equation}\label{e:moments-main}
+ \sup_U\sup_{x\in U}\E\bigl[(\psi_x^U)^q+(\psi_x^U)^{-q}\bigr]+\E\bigl[\psi_0^q+\psi_0^{-q}\bigr]<\infty\,,
+\end{equation}
+where the supremum is over finite sets $U\subset\Z^d$.
+\item For every $x\in\Z^d$, the variables $\psi_x^U$ converge to~$\psi_x$ in~$L^q$ along every increasing sequence of finite sets~$U$ exhausting~$\Z^d$.
+\item The total local time $T_\infty=\lim_{t\to\infty}L_0(t)$ at the origin of the VRW~\eqref{e:infinite-VRW} satisfies $\bE_\beta^0(T_\infty-1)^q<\infty$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{The vertex-reinforced walk and its local times}
+
+On a finite graph, the VRW is, after a time change, a mixture of reversible Markov jump processes, in each of which the occupation time of the origin before the first visit to another vertex~$\delta$ is exponential. Averaging this exponential law over the mixing measure with the change of reference vertex~\eqref{e:root-change} and the inverse Gaussian law~\eqref{e:IG-conditional}, we obtain an exact formula for the tail of the local time of the VRW at the origin at its first visit to~$\delta$ (Lemma~\ref{l:local-time-law}).
+
+Let $W$ be positive weights on the edges of a finite connected graph with a vertex~$0$. The VRW~$Y$ with weights~$W$ started at~$0$, with law~$\bP_W^0$ and expectation~$\bE_W^0$, has local times and jump rates
+\begin{equation}\label{e:VRW}
+ L_i(t)=1+\int_0^t\one_{\{Y_s=i\}}\,ds,
+ \qquad\text{jump rate from }i\text{ to }j=W_{ij}L_j(t)\,.
+\end{equation}
+The pair $(Y,L)$ is a nonexplosive strong Markov process. We define the time change $\varsigma(t)=\sum_i(L_i^2(t)-1)$, the process~$\widetilde Y$ by $\widetilde Y_{\varsigma(t)}=Y_t$ for $t\geq0$, and its occupation times $\ell_i(s)=\int_0^s\one_{\{\widetilde Y_{s_1}=i\}}\,ds_1$, so that $\ell_i(\varsigma(t))=L_i^2(t)-1$. For a real vector~$u$ indexed by the vertices, let $P^u$ and~$E^u$ be the law and expectation of the Markov jump process started at~$0$ with jump rates, reversible measure, and conductances
+\begin{equation}\label{e:mixture-rates}
+ q^u_{ij}=\frac{W_{ij}}2e^{u_j-u_i},\qquad
+ \pi_i=e^{2u_i},\qquad
+ c^u_{ij}=\frac{W_{ij}}2e^{u_i+u_j}\,.
+\end{equation}
+By the mixture representation of~\citet*[Theorem~2]{ST15} in the rooted form of~\citet*[Theorem~B]{SZ19}, $\widetilde Y$ has law $E_W^0[P^u]$, where $u=\log\psi$ under the expectation~$E_W^0$ of the graph rooted at~$0$ (Section~\ref{ss:root}), so that $u_0=0$.
+
+For a vertex $\delta\neq0$, let $T=L_0(\tau_\delta)$, where $\tau_\delta$ is the first hitting time of~$\delta$ by~$Y$. Let $\lambda=\psi_0/H^{-1}(0,0)$ be the conditional boundary term~\eqref{e:one-Schur} at~$0$ for the graph rooted at~$\delta$.
+
+\begin{lemma}[Local time at the origin]\label{l:local-time-law}
+For every finite connected graph containing~$0$, all positive weights~$W$ on its edges, every vertex $\delta\neq0$, every $a\geq1$, and every $q>0$,
+\begin{equation}\label{e:local-time-Laplace}
+ \bP_W^0(T>a)=E_W^\delta e^{-(a-1)\lambda},
+ \qquad \bE_W^0(T-1)^q=\Gamma(q+1)E_W^\delta\lambda^{-q}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\psi$ and~$H$ refer to the graph rooted at~$\delta$. Let $G=H^{-1}(0,0)$. By the mixture representation and the change of reference vertex~\eqref{e:root-change} from~$\delta$ to~$0$, $\bP_W^0(T>a)=E_W^\delta[\psi_0P^u(T>a)]$ with $u=\log(\psi/\psi_0)$, for which $\pi_0=1$ and $c^u_{ij}=W_{ij}\psi_i\psi_j/(2\psi_0^2)$. Given~$u$, the occupation time $T^2-1$ of~$0$ by~$\widetilde Y$ before it hits~$\delta$ is exponential with mean $\pi_0$ times the $(0,0)$ entry of the inverse of the Laplacian with conductances~$c^u$ grounded at~$\delta$, that is, with mean~$2G$, since $D_\psi HD_\psi$ is the Laplacian with conductances $W_{ij}\psi_i\psi_j$ grounded at~$\delta$. Hence
+\begin{equation*}
+ \bP_W^0(T>a)=E_W^\delta\left[\psi_0\exp\left(-\frac{a^2-1}{2G}\right)\right]\,.
+\end{equation*}
+By~\eqref{e:IG-conditional}, conditionally on the potential off~$0$, $\xi=\psi_0$ has law $\IG(1,\lambda)$ and $G=\xi/\lambda$, so the identity $xf_\lambda(x)=x^{-2}f_\lambda(1/x)$ and the Laplace transform $\E e^{-t\xi}=e^{-\lambda(\sqrt{1+2t/\lambda}-1)}$ give
+\begin{equation*}
+ \E\bigl[\xi e^{-(a^2-1)\lambda/(2\xi)}\bigr]=\E e^{-(a^2-1)\lambda \xi/2}=e^{-(a-1)\lambda}\,.
+\end{equation*}
+Taking expectations, we obtain the first identity in~\eqref{e:local-time-Laplace}, and integrating the tail gives the second.
+\end{proof}
+
+For a finite $U\ni0$ and a vertex~$o$ of the wired graph of~$U$ (Section~\ref{ss:root}), we write $\bP_{\beta,U}^0$ and~$E_{\beta,U}^o$ for $\bP_W^0$ and~$E_W^o$ when $W$ are the weights of this graph, so that $\psi=\psi^U$ under~$E_{\beta,U}^\delta$. On this graph, with root~$\delta$, we write $T_U$ for~$T$, $F_U(a)=\bP_{\beta,U}^0(T_U>a)$ for $a\geq1$, and $\lambda_U=\psi_0^U/H_U^{-1}(0,0)$ for~$\lambda$.
+
+\subsection{Blocks with large weights}
+
+We show that a VRW on the wired graph of a finite set $U\supset K_R$ whose weights are at least those of this graph, and large on the edges of the block~$K_R$, is unlikely to double its local time at the origin before it hits~$\delta$. The bound depends on the block through $b_R=\E\sqrt{\av_{K_R}\psi}$, which tends to one as $R\to\infty$ since $\av_{K_R}\psi\to1$ in~$L^1$ by Proposition~\ref{p:positive-state}(i) and the mean ergodic theorem~\citep*[see][]{Krengel85}.
+
+\begin{lemma}[Large weights on a block]\label{l:synchronization}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Let $R\geq0$ be an integer, let $M>0$. Let $U\supset K_R$ be finite. Let $W$ be weights on the edges of the wired graph of~$U$ that are at least those of this graph on every edge and at least~$M$ on the edges of~$K_R$. Let $T$ be the local time at the origin when the VRW with weights~$W$ first hits~$\delta$. Then, with $C_*=120$,
+\begin{equation}\label{e:reinforced-doubling}
+ \bP_W^0(T>2)\leq C_*\left(1-b_R+\frac{dR}{\sqrt M}\right)\,.
+\end{equation}
+\end{lemma}
+
+Our proof compares~$\sqrt{\psi_0}$ with the square root of the average of~$\psi$ over the block, a form of the suppression of gradient fluctuations across edges of large weight in~\citet*[Lemma~3]{DSZ10} and~\citet*[Proposition~7]{SZ19}. However, we prove it differently, by the change of reference vertex~\eqref{e:root-change} and the monotonicity~\eqref{e:sqrt-monotonicity}. \citet*[Lemma~6.2]{BLPS25} used this monotonicity similarly, merging two vertices by letting the weight between them tend to infinity.
+
+\begin{proof}
+For $\xi$ with law $\IG(1,\lambda)$, the Cauchy--Schwarz inequality with $\E(\sqrt \xi+1)^2\leq4$, and H\"older's inequality with $\E(\xi-1)^2=\lambda^{-1}$ and $\E(\xi-1)^4=3\lambda^{-2}+15\lambda^{-3}$, give $8(1-\E\sqrt \xi)=4\E(\sqrt \xi-1)^2\geq(\E|\xi-1|)^2\geq(3\lambda+15)^{-1}$, so $1-\E\sqrt \xi\geq e^{-\lambda}/C_*$. By~\eqref{e:IG-conditional}, this bound applies to~$\psi_0$ under~$E_W^\delta$ conditionally on the potential off~$0$, and, with~\eqref{e:local-time-Laplace} for $a=2$, it gives
+\begin{equation*}
+ \bP_W^0(T>2)=E_W^\delta e^{-\lambda}\leq C_*\bigl(1-E_W^\delta\sqrt{\psi_0}\bigr)\,,
+\end{equation*}
+so it suffices to show that $E_W^\delta\sqrt{\psi_0}\geq b_R-dR/\sqrt M$.
+
+Let $i,j\in K_R$ be adjacent. On the graph rooted at~$i$, the conditional boundary term at~$j$ is at least its boundary term $W_{ij}\geq M$. So the change of reference vertex~\eqref{e:root-change} from~$\delta$ to~$i$, the inequality $|1-\sqrt x|\leq|1-x|$, and the variance in~\eqref{e:IG-moments} conditionally on the potential off~$j$ give
+\begin{equation*}
+ E_W^\delta(\sqrt{\psi_i}-\sqrt{\psi_j})^2
+ =E_W^i(1-\sqrt{\psi_j})^2
+ \leq E_W^i(1-\psi_j)^2\leq M^{-1}\,.
+\end{equation*}
+Applying Minkowski's inequality along a path in~$K_R$ from~$0$ to~$x$ with at most $dR$ edges, we get $E_W^\delta(\sqrt{\psi_x}-\sqrt{\psi_0})^2\leq(dR)^2/M$ for $x\in K_R$, and hence, by the triangle inequality in~$L^2$ of the uniform probability on~$K_R$, $E_W^\delta\sqrt{\psi_0}\geq E_W^\delta\sqrt{\av_{K_R}\psi}-dR/\sqrt M$. Finally, $\psi_x^U=\E[\psi_x\mid\cF_U]$ by~\eqref{e:conditional-infinite}, so the conditional Jensen inequality gives $E_{\beta,U}^\delta\sqrt{\av_{K_R}\psi}\geq b_R$, and~\eqref{e:sqrt-monotonicity} with $\rho$ uniform on~$K_R$ gives $E_W^\delta\sqrt{\av_{K_R}\psi}\geq E_{\beta,U}^\delta\sqrt{\av_{K_R}\psi}$.
+\end{proof}
+
+\subsection{Local times on a block}
+
+For the restart in Section~\ref{ss:restart}, we need local times at least~$\sqrt a$ on the whole block~$K_R$ when the local time at the origin reaches~$a$. We compare the occupation times of a site~$x$ and of the origin in the chain~\eqref{e:mixture-rates} through the excursions of the chain between $0$ and~$x$, and control the effective conductance between them by Thomson's principle and a product of entries of the potential along a path.
+
+For the VRW on the wired graph of a finite $U\supset K_R$ and for $a\geq1$, let $\sigma_a=\inf\{t:L_0(t)=a\}$, which is almost surely finite.
+
+\begin{lemma}[Local times on a block]\label{l:profile}
+Let $d\geq1$ and $\beta>0$. Then there exist $C_d=C(d)<\infty$ and $C_\beta=C(d,\beta)<\infty$ such that, for every integer $R\geq1$, every $a\geq2$, and every $r\geq1$,
+\begin{equation}\label{e:profile-quantitative}
+ \sup_{U\supset K_R}\bP_{\beta,U}^0
+ \left(\min_{x\in K_R}L_x(\sigma_a)<\sqrt a\right)
+ \leq\bigl(C_\beta(R+1)r\bigr)^{C_d(R+1)r}a^{-r}\,,
+\end{equation}
+where the supremum is over finite sets $U\subset\Z^d$ containing~$K_R$. In particular, for every integer $R\geq1$ and every $N>0$, there exists $C_{R,N,\beta}=C(d,\beta,R,N)<\infty$ such that the left side of~\eqref{e:profile-quantitative} is at most $C_{R,N,\beta}a^{-N}$ for every $a\geq2$.
+\end{lemma}
+
+\begin{proof}
+Under~$E_{\beta,U}^0$, let $V^{[0]}$ be the potential and $z=\psi=e^u$. Since $L_0(\sigma_a)=a\geq\sqrt a$, it suffices to treat $x\in K_R\setminus\{0\}$. We fix such an~$x$ and a shortest lattice path $0=x_0,\ldots,x_m=x$, so that $m\leq dR$. Iterating the inequality $V_{x_j}^{[0]}z_{x_j}\geq\beta z_{x_{j-1}}$, given by $H\psi=\eta$ on the graph rooted at~$0$, we obtain
+\begin{equation}\label{e:rooted-path}
+ \max_{0\leq j\leq m}z_{x_j}^{-1}\leq\mathcal Z:=\prod_{j=1}^m\bigl(1+V_{x_j}^{[0]}/\beta\bigr)\,.
+\end{equation}
+For every $U\supset K_R$, each $V_{x_j}^{[0]}$ has density~$k_{2d\beta}$ by the law of $v_i-W_{ii}$ stated after~\eqref{e:finite-Laplace}, since $x_j$ has total incident weight~$2d\beta$ in the wired graph. The exponential tail of~$k_{2d\beta}$ and H\"older's inequality give
+\begin{equation}\label{e:rooted-ratio-cost}
+ \sup_{U\supset K_R}E_{\beta,U}^0\mathcal Z^{2r}\leq(C_\beta mr)^{2mr}\,.
+\end{equation}
+
+By Thomson's principle for a unit current along the path, whose conductances $c^u_{x_{j-1}x_j}$ are $(\nf\beta2)z_{x_{j-1}}z_{x_j}$, and by~\eqref{e:rooted-path}, the effective conductance~$\kappa_x$ between $0$ and~$x$ of the conductances~$c^u$ on the wired graph satisfies
+\begin{equation}\label{e:trace-resistance}
+ \kappa_x^{-1}\leq\frac2\beta\sum_{j=1}^m(z_{x_{j-1}}z_{x_j})^{-1}\leq\frac{2m}\beta\mathcal Z^2\,.
+\end{equation}
+The trace of the chain on~$\{0,x\}$ jumps from $0$ to~$x$ at rate~$\kappa_x$ and back at rate~$\kappa_x/z_x^2$. Let $\alpha=a^2-1\geq\nf{a^2}2$. Since $\varsigma(\sigma_a)$ is the first time at which $\ell_0$ equals~$\alpha$, given~$u$, the occupation time $\ell_x(\varsigma(\sigma_a))$ of~$x$ is the sum of a Poisson number, with mean~$\kappa_x\alpha$, of independent exponential variables with rate~$\kappa_x/z_x^2$, so $E^ue^{-\kappa_x\ell_x(\varsigma(\sigma_a))/z_x^2}=e^{-\kappa_x\alpha/2}$ and $P^u(\ell_x(\varsigma(\sigma_a))\leq\alpha z_x^2/4)\leq e^{-\kappa_x\alpha/4}$. If $L_x(\sigma_a)<\sqrt a$, then $\ell_x(\varsigma(\sigma_a))=L_x^2(\sigma_a)-1<a$, which is at most $\alpha z_x^2/4$ unless $z_x^{-2}>a/8$. Markov's inequality, the bound $s^re^{-s}\leq r^r$, \eqref{e:rooted-path} and~\eqref{e:trace-resistance} therefore give $\bP_{\beta,U}^0(L_x(\sigma_a)<\sqrt a)\leq(C_\beta mr)^ra^{-r}E_{\beta,U}^0\mathcal Z^{2r}$, and~\eqref{e:rooted-ratio-cost} with a union bound over~$K_R$ gives~\eqref{e:profile-quantitative}. Choosing $r=\max\{N,1\}$, we obtain the last assertion.
+\end{proof}
+
+\subsection{The restart and the doubling recursion}\label{ss:restart}
+
+We restart the VRW at the time~$\sigma_a$ and combine Lemmas~\ref{l:synchronization} and~\ref{l:profile} into a recursion for~$F_U$.
+
+Let $U\supset K_R$ be finite, let $a\geq2$. Let $\phi_i=L_i(\sigma_a)\geq1$. By the strong Markov property and~\citet*[Appendix~B]{STZ17}, conditionally on the history up to~$\sigma_a$, the process after~$\sigma_a$ is, after the time change $ds=dt/\phi_{Y_t}$, the VRW~\eqref{e:VRW} started at~$0$ with weights $W_{ij}\phi_i\phi_j$, where $W$ are the weights of the wired graph of~$U$, and local times $L_i/\phi_i$. Since $\phi_0=a$, the event $\{T_U>2a\}$ is the event that $\sigma_a<\tau_\delta$ and the restarted process has local time greater than~$2$ at~$0$ when it first hits~$\delta$, and $\{\sigma_a<\tau_\delta\}$ equals $\{T_U>a\}$ up to the null event $\{T_U=a\}$. If $\min_{x\in K_R}\phi_x\geq\sqrt a$, then the restarted process has weights at least~$W$, and at least~$\beta a$ on the edges of~$K_R$. Lemma~\ref{l:synchronization} with $M=\beta a$, applied conditionally on the history up to~$\sigma_a$, and Lemma~\ref{l:profile} therefore give, for every integer $R\geq1$, every $N>0$, every finite $U\supset K_R$, and every $a\geq2$,
+\begin{equation}\label{e:closed-doubling}
+ F_U(2a)\leq C_*\left(1-b_R+\frac{dR}{\sqrt{\beta a}}\right)F_U(a)
+              +C_{R,N,\beta}a^{-N}\,.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{p:moments}]
+Fix $q>0$. Since $b_R\to1$, we may choose~$R$ and then $a_0\geq2$ such that the coefficient of~$F_U(a)$ in~\eqref{e:closed-doubling} is at most $2^{-q-2}$ for $a\geq a_0$. With $N=q+1$ and $h_U(a)=a^{q+1}F_U(a)$, \eqref{e:closed-doubling} then gives $h_U(2a)\leq\nf12h_U(a)+2^{q+1}C_{R,q+1,\beta}$ for every finite $U\supset K_R$ and every $a\geq a_0$. Since $h_U\leq(2a_0)^{q+1}$ on $[a_0,2a_0]$, induction bounds~$h_U$ on $[a_0,\infty)$ uniformly in~$U$, and, integrating the tail and using~\eqref{e:local-time-Laplace}, we obtain
+\begin{equation*}
+ \sup_{U\supset K_R}\bE_{\beta,U}^0(T_U-1)^q<\infty
+ \quad\text{and}\quad
+ \sup_{U\supset K_R}E_{\beta,U}^\delta\lambda_U^{-q}<\infty\,.
+\end{equation*}
+
+By~\eqref{e:IG-conditional} and~\eqref{e:IG-power} with $p=q+1$, $\E[(\psi_0^U)^{q+1}\mid\cF_{U\setminus\{0\}}]\leq C_{q+1}(1+\lambda_U^{-q})$, so $\sup_{U\supset K_R}\E(\psi_0^U)^{q+1}<\infty$, and Fatou's lemma along the cubes gives $\E\psi_0^{q+1}<\infty$. Since $q$ is arbitrary, Proposition~\ref{p:positive-state}(iii) gives every real moment of~$\psi_0$. By~\eqref{e:conditional-infinite}, the conditional Jensen inequality and stationarity, $\E(\psi_x^U)^{\pm q}\leq\E\psi_0^{\pm q}$ for every $q\geq1$, every finite~$U$ and every $x\in U$, which proves part~(i), and the martingale convergence theorem in~$L^q$ proves part~(ii).
+
+For part~(iii), as in~\citet*[Section~6.2]{SZ19}, for every finite $U\ni0$ we couple the VRW~\eqref{e:infinite-VRW} with the VRW on the wired graph of~$U$ so that they agree until the former first exits~$U$, which is when the latter first hits~$\delta$, since unvisited sites have local time one. Hence $T_U\leq T_\infty$. Since the total jump rate of the VRW~\eqref{e:infinite-VRW} at time~$t$ is at most $2d\beta(1+t)$, it does not explode, and monotone convergence and the bound above give, for every $q>0$,
+\begin{equation}\label{e:infinite-local-time}
+ T_\infty=\lim_{n\to\infty}T_{K_n}
+ \quad\text{and}\quad
+ \bE_\beta^0(T_\infty-1)^q<\infty\,.
+\end{equation}
+\end{proof}
+
+\section{Green function bounds and local approximation}\label{s:spatial}
+
+In this section, $d\geq3$, $\beta$ lies in the transient phase, and $\gamma=\nf{d-2}2$. We bound the Green functions~$H_U^{-1}$ and~$\widehat G$ by the lattice Green kernel, in~$L^p$ for quadratic forms (Proposition~\ref{p:Green-forms}) and pointwise up to random factors with moments of every order (Proposition~\ref{p:spatial}). From these bounds we deduce the second input of quantitative homogenization: the conductances $c_{xy}=\beta\psi_x\psi_y$ of~\eqref{e:network}, which are those of~\citet*[Section~9]{SZ19}, are approximated by conductances with a finite range of dependence, with an error polynomially small in the range (Proposition~\ref{p:hypotheses}). In Section~\ref{ss:logconc} we prove the tail bound~\eqref{e:log-tail-main} and complete the proof of Theorem~\ref{t:A}. In Section~\ref{ss:thmB} we deduce Theorem~\ref{t:B} from Theorem~\ref{t:A}, Propositions~\ref{p:Green-forms} and~\ref{p:hypotheses}, and the general homogenization theorem of Appendix~\ref{s:homogenization}.
+
+\begin{proposition}[Quadratic forms of the Green function]\label{p:Green-forms}
+Let $d\geq3$, $\beta>0$ and $p\geq1$. We assume that the VRW is transient. Then there exists $C(d,\beta,p)<\infty$ such that, for every finite $U\subset\Z^d$ and every deterministic function $a:\Z^d\to\R$ supported in~$U$, we have
+\begin{align}
+ \|a^{\mathsf T}H_U^{-1}a\|_p
+ &\leq C\sum_{x,y}|a_xa_y|(1+|x-y|)^{2-d}\,,\label{e:Green-form-moment}\\
+ \Bigl\|\sum_xa_x(\psi_x^U-1)\Bigr\|_{2p}
+ &\leq C\Bigl(\sum_{x,y}|a_xa_y|(1+|x-y|)^{2-d}\Bigr)^{\nf12}\,.\label{e:average-moment}
+\end{align}
+Moreover,~\eqref{e:average-moment} remains valid if $\psi_x^U-1$ is replaced by $\psi_x-1$.
+\end{proposition}
+
+For $x\in\Z^d$, let $\mu_x=\sum_{y\sim x}c_{xy}$ and $\nu_x=\sum_{y\sim x}c_{xy}^{-1}$, and, for real $R>0$, let $B^1_R(x)=\{y\in\Z^d:|y-x|_1\leq R\}$. For a finite set $B\subset\Z^d$, a function $f$ on~$B$ and $p\geq1$, let $\|f\|_{p,B}=(|B|^{-1}\sum_{x\in B}|f(x)|^p)^{\nf1p}$. For a nonnegative function $f$ on~$\Z^d$, let $\mathcal Mf(x)=\sup_{R\geq1}\av_{B^1_R(x)}f\in[0,\infty]$ be its maximal function. We define random fields $\mathcal A$, $\Theta$, and~$\Xi$ on~$\Z^d$ by
+\begin{equation*}
+ \mathcal A_x=1+[\mathcal M(\mu^{2d})(x)]^{\nf1{2d}}[\mathcal M(\nu^{2d})(x)]^{\nf1{2d}},
+ \qquad \Theta_x=\mathcal M\nu(x),
+ \qquad \Xi_x=\psi_x\mathcal A_x^d\Theta_x^{\nf12}\,.
+\end{equation*}
+For every $r\geq1$ and $B=B^1_r(x)$, the factor $(1+\|\mu\|_{2d,B}\|\nu\|_{2d,B})^d$ in the mean-value inequality of Lemma~\ref{l:mean-value} is at most~$\mathcal A_x^d$, and $\av_B\nu\leq\Theta_x$.
+
+\begin{proposition}[Pointwise Green function bounds and local approximation]\label{p:spatial}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then the following statements hold.
+\begin{enumerate}
+\item The fields $\Xi$ and $\mathcal A^d\Theta^{\nf12}$ are stationary and positive, and $\E\bigl[\Xi_0^q+\mathcal A_0^{dq}\Theta_0^{\nf q2}\bigr]<\infty$ for every $q>0$.
+\item There exists $C(d)<\infty$ such that, almost surely, for every $x,y\in\Z^d$,
+\begin{equation}\label{e:Green-envelope}
+ 0\leq\widehat G(x,y)\leq C(1+|x-y|)^{2-d}\Xi_x\Xi_y\,.
+\end{equation}
+\item There exists $C(d)<\infty$ such that, for every finite $U\subset\Z^d$, every $x\in U$, and every $R\geq1$ with $B_{2R}(x)\subset U$, we have, almost surely,
+\begin{equation}\label{e:Green-remainder}
+ 0\leq\widehat G(x,x)-H_U^{-1}(x,x)\leq CR^{2-d}\Xi_x^2\,.
+\end{equation}
+\item For every $p\geq1$, there exists $C(d,\beta,p)<\infty$ such that, for every finite $U\subset\Z^d$, every $x\in U$, and every $R\geq1$ with $B_{2R}(x)\subset U$, we have
+\begin{equation}\label{e:localization}
+ \|\psi_x-\psi_x^U\|_p\leq CR^{-\gamma}\,.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\subsection{Quadratic forms and averages}\label{ss:forms}
+We prove Proposition~\ref{p:Green-forms} by bounding $a^{\mathsf T}H_U^{-1}a$ through Thomson's principle by the energy of a flow built from the lattice Green kernel, and the $L^p$ norm of this energy by moments of~$\psi$ and~$\psi^{-1}$. Then~\eqref{e:average-moment} follows from the continuous martingale of Proposition~\ref{p:reveal}(i). We orient each edge $e=\{x,x+e_j\}$ from $x$ to $x+e_j$. Let $\nabla u(e)=u(x+e_j)-u(x)$ be the gradient of a function~$u$ on~$\Z^d$. A \textbf{flow} is a real function~$J$ on the edges, and its \textbf{divergence} is~$\nabla^*J$, where $\nabla^*$ is the adjoint of~$\nabla$ for counting measure. We write $\langle u,v\rangle=\sum_xu(x)v(x)$. Let $L_c=\nabla^*c\nabla$ and $D_\psi=\diag(\psi)$. Since $\psi>0$ and $H\psi=0$, the ground-state transform, conjugation by~$D_\psi$, gives $D_\psi H_UD_\psi=L_{c,U}$, the restriction of~$L_c$ to $U\times U$. Hence $H_U^{-1}=D_\psi g_UD_\psi$, where $g_U=L_{c,U}^{-1}$, extended by zero outside $U\times U$, is the Dirichlet Green function of~$c$ on~$U$.
+
+For every finitely supported function~$f$ and every flow~$J$ with divergence~$f$, Thomson's principle gives
+\begin{equation}\label{e:Thomson}
+ \langle f,g_Uf\rangle\leq\sum_e\frac{J(e)^2}{c_e}\,.
+\end{equation}
+
+The \textbf{lattice Green kernel} $G_0:\Z^d\to(0,\infty)$ is defined by $G_0(x-y)=(\nabla^*\nabla)^{-1}(x,y)$, so that the flow $\nabla G_0(\cdot-x)$ has divergence~$\delta_x$. Since $|G_0(x)-a_d|x|^{2-d}|\leq C_d|x|^{-d}$ for some $a_d>0$ and every $x\neq0$, its gradient $\nabla_jG_0(x)=G_0(x+e_j)-G_0(x)$ satisfies~\citep*[see][Chapter~4]{LL10}
+\begin{equation}\label{e:reference-kernel}
+ |\nabla_jG_0(x)|\leq C_d(1+|x|)^{1-d}\,.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{p:Green-forms}]
+We adapt~\citet*[Section~14.1, (14.2)--(14.5)]{DSZ10}, with the moments of Proposition~\ref{p:moments} in place of their large-$\beta$ bounds (their Theorems~1 and~2). The flow $J=\sum_xa_x\psi_x\nabla G_0(\cdot-x)$ has divergence $\psi a=(\psi_xa_x)_x$, so~\eqref{e:Thomson} gives
+\begin{equation*}
+ a^{\mathsf T}H_U^{-1}a=\langle\psi a,g_U(\psi a)\rangle\leq\frac1\beta\sum_{e=\{v,w\}}
+ \frac{\bigl(\sum_xa_x\psi_x\nabla G_0(\cdot-x)(e)\bigr)^2}{\psi_v\psi_w}\,.
+\end{equation*}
+We expand the square and apply Minkowski's inequality. By H\"older's inequality, stationarity and Proposition~\ref{p:moments}, each ratio $\psi_x\psi_y/(\psi_v\psi_w)$ has $L^p$ norm at most $\|\psi_0\|_{4p}^2\|\psi_0^{-1}\|_{4p}^2$, and summing the product of the bounds~\eqref{e:reference-kernel} over the edges gives $\sum_e|\nabla G_0(\cdot-x)(e)\nabla G_0(\cdot-y)(e)|\leq C_d(1+|x-y|)^{2-d}$. This proves~\eqref{e:Green-form-moment}.
+
+By Proposition~\ref{p:reveal}(i), applied to the restriction of~$V$ to~$U$, we realize the sum $\sum_xa_x(\psi_x^U-1)$ as the terminal value of a continuous martingale started at zero with terminal bracket $a^{\mathsf T}H_U^{-1}a$. As in the proof of~\citet*[Lemma~4.6]{Rapenne23}, the Burkholder--Davis--Gundy inequality and~\eqref{e:Green-form-moment} give~\eqref{e:average-moment}. Since the right side of~\eqref{e:average-moment} does not depend on~$U$, Proposition~\ref{p:moments}(ii) gives the bound with $\psi_x-1$.
+\end{proof}
+
+Let $U$ be finite and $x,y\in U$. Letting a finite set $U_1\supset U$ increase to~$\Z^d$ in~\eqref{e:finite-covariance} for~$U_1$ and in the identity $\E[(\psi_x^{U_1}-\psi_x^U)(\psi_y^{U_1}-\psi_y^U)\mid\cF_U]=\E[H_{U_1}^{-1}(x,y)-H_U^{-1}(x,y)\mid\cF_U]$, which follows from Proposition~\ref{p:reveal}(ii), we obtain by Proposition~\ref{p:moments}(ii) and monotone convergence
+\begin{align}
+ \Cov(\psi_x,\psi_y)&=\E\widehat G(x,y)\,,\label{e:infinite-covariance}\\
+ \E[(\psi_x-\psi_x^U)(\psi_y-\psi_y^U)\mid\cF_U]
+ &=\E[\widehat G(x,y)-H_U^{-1}(x,y)\mid\cF_U]\,.\label{e:conditional-covariance}
+\end{align}
+
+\subsection{A mean-value inequality}
+In this subsection we state two inequalities for arbitrary positive conductances~$c$ on the edges of~$\Z^d$, with $\mu$ and~$\nu$ defined as above. A function $u$ on~$\Z^d$ is \textbf{$c$-harmonic} on a set~$A\subset\Z^d$ if $L_cu=0$ on~$A$.
+
+\begin{lemma}[Mean-value inequality]\label{l:mean-value}
+Let $d\geq3$. Then there exists $C(d)<\infty$ such that, for all positive conductances~$c$ on the edges of~$\Z^d$, every $z\in\Z^d$, every $R\geq1$, and every function $u:\Z^d\to[0,\infty)$ that is $c$-harmonic on $B=B^1_R(z)$, we have
+\begin{equation}\label{e:mean-value}
+ \max_{B^1_{R/2}(z)}u\leq C
+ \bigl(1+\|\mu\|_{2d,B}\|\nu\|_{2d,B}\bigr)^d\av_Bu\,.
+\end{equation}
+\end{lemma}
+
+Lemma~\ref{l:mean-value} is the case $\alpha=1$, $\sigma'=\nf12$, $\sigma=1$ and $p=q=2d$ of~\citet*[Corollary~3.4]{ADS16}, applied to the operator $-\mu^{-1}L_c$. The lattice~$\Z^d$ satisfies their Assumption~1.1 by their Remark~1.2, and their proof rests on Moser's iteration~\citep*{Moser61}. For these parameters, their constant depends only on~$d$, and the exponent~$\kappa'$ in their~(3.9) is~$d$ since $\kappa=\nf{2d-1}4$ at the end of the proof of their Proposition~3.2. See also~\citet*[Theorem~3.7 and Corollary~3.9]{ADS15} and~\citet*[Theorem~5.1]{ASS25}.
+
+In Appendix~\ref{s:homogenization} we use the weighted Sobolev inequality behind Moser's iteration: there exists $C(d)<\infty$ such that, for all positive conductances~$c$, every lattice cube~$B$ of side $R\geq1$, and every $v:\Z^d\to\R$ vanishing outside~$B$,
+\begin{equation}\label{e:weighted-Sobolev}
+ \|v\|_{4d/(2d-3),B}^2\leq CR^2\|\nu\|_{2d,B}|B|^{-1}
+ \sum_ec_e|\nabla v(e)|^2\,.
+\end{equation}
+This is~(3.13) in the proof of~\citet*[Proposition~3.5]{ADS15} with $q=2d$, for which their $\rho=\nf{2d}{2d-3}$. The lattice~$\Z^d$ satisfies their Assumption~3.1 by their Remark~3.2.
+
+\subsection{Pointwise Green function bounds and local approximation}\label{ss:pointwise}
+For the conductances $c_{xy}=\beta\psi_x\psi_y$, let $g=\lim_{U\uparrow\Z^d}g_U$ be the Green function of~$L_c$ on~$\Z^d$, so that $\widehat G(x,y)=\psi_x\psi_yg(x,y)$. Since $g_U$ increases entrywise to~$g$, the form~$g$ is positive semidefinite on finitely supported functions,~\eqref{e:Thomson} holds with $g$ in place of~$g_U$, and $g(\cdot,y)$ is $c$-harmonic on $\Z^d\setminus\{y\}$. We bound averages of~$g$ over balls by Thomson's principle and pass to pointwise values by the mean-value inequality, applied in each variable. The same argument bounds $\widehat G(x,x)-H_U^{-1}(x,x)$, whose conditional expectation given~$\cF_U$ is that of $(\psi_x-\psi_x^U)^2$ by~\eqref{e:conditional-covariance}.
+
+\begin{proof}[Proof of Proposition~\ref{p:spatial}]
+\emph{Step 1.} We prove part~(i). By Proposition~\ref{p:moments}, $\mu_0$ and~$\nu_0$ have moments of every order, hence so do $\mathcal M(\mu^{2d})(0)$, $\mathcal M(\nu^{2d})(0)$ and~$\Theta_0$ by Wiener's maximal ergodic theorem~\citep*[see][]{Krengel85}, which gives $\E(\mathcal Mf(0))^p\leq C_{d,p}\E f(0)^p$ for stationary nonnegative~$f$ and $p>1$. H\"older's inequality then gives the moments in part~(i), and both fields are stationary and positive since $\psi$ is.
+
+\emph{Step 2.} We bound averages of~$g$ by energies of flows. For $r\geq1$, the sum of~$c_e^{-1}$ over the edges that meet $B^1_r(x)$ is at most $\sum_{B^1_r(x)}\nu\leq C_dr^d\Theta_x$. Let $\rho_{x,R}$ be the uniform probability vector on $B^1_R(x)$. The flow $J=\sum_z\rho_{x,R}(z)\nabla G_0(\cdot-z)$ has divergence $\rho_{x,R}$, and~\eqref{e:reference-kernel} gives $|J(e)|\leq C_d(R+\dist(x,e))^{1-d}$. Splitting the energy of~$J$ over dyadic annuli around~$x$ and applying~\eqref{e:Thomson} to~$g$, we obtain
+\begin{equation}\label{e:spread-flow}
+ \sum_e\frac{J(e)^2}{c_e}\leq C_dR^{2-d}\Theta_x,
+ \qquad \langle\rho_{x,R},g\rho_{x,R}\rangle\leq C_dR^{2-d}\Theta_x\,.
+\end{equation}
+In the same way, the flow $\nabla G_0(\cdot-x)$ gives $g(x,x)\leq C_d\Theta_x$.
+
+\emph{Step 3.} We prove part~(ii), adapting the argument of~\citet*[Corollary~5.2]{ASS25}. If $|x-y|_1\geq3$, let $R=|x-y|_1/3\geq1$, so that the balls $B^1_R(x)$ and $B^1_R(y)$ are disjoint. The functions $g(\cdot,y)$ and $w\mapsto\langle\rho_{x,R},g(\cdot,w)\rangle$ are nonnegative and $c$-harmonic on $B^1_R(x)$ and on~$B^1_R(y)$, respectively. Lemma~\ref{l:mean-value}, applied to each, the Cauchy--Schwarz inequality for the positive semidefinite form~$g$, and~\eqref{e:spread-flow} give
+\begin{equation*}
+ g(x,y)\leq C_d\mathcal A_x^d\mathcal A_y^d\langle\rho_{x,R},g\rho_{y,R}\rangle
+ \leq C_d|x-y|^{2-d}\mathcal A_x^d\mathcal A_y^d(\Theta_x\Theta_y)^{\nf12}\,.
+\end{equation*}
+If $|x-y|_1<3$, then the Cauchy--Schwarz inequality for~$g$ and Step~2 give
+\begin{equation*}
+ g(x,y)\leq(g(x,x)g(y,y))^{\nf12}\leq C_d(\Theta_x\Theta_y)^{\nf12}\,.
+\end{equation*}
+Since $\mathcal A\geq1$, we obtain~\eqref{e:Green-envelope} by multiplying by $\psi_x\psi_y$.
+
+\emph{Step 4.} We prove parts~(iii) and~(iv). Let $U\subset U_1$ be finite, let $x\in U$ and $R\geq1$ satisfy $B_{2R}(x)\subset U$. Let $v=g_{U_1}(x,\cdot)-g_U(x,\cdot)\geq0$. Then $L_cv=0$ on~$U$, and summation by parts gives $\sum_ec_e|\nabla v(e)|^2=\langle v,L_cg_{U_1}(x,\cdot)\rangle=v(x)$. Lemma~\ref{l:mean-value} on $B^1_R(x)\subset U$, followed by summation by parts against the flow~$J$ of~\eqref{e:spread-flow} and the Cauchy--Schwarz inequality with the weights~$c_e$, gives
+\begin{equation*}
+ v(x)\leq C_d\mathcal A_x^d\langle\rho_{x,R},v\rangle
+ \leq C_d\mathcal A_x^d(R^{2-d}\Theta_x)^{\nf12}v(x)^{\nf12}\,.
+\end{equation*}
+Hence $H_{U_1}^{-1}(x,x)-H_U^{-1}(x,x)=\psi_x^2v(x)\leq C_dR^{2-d}\Xi_x^2$, and letting $U_1$ increase to~$\Z^d$ proves~\eqref{e:Green-remainder}. By Proposition~\ref{p:reveal}(ii), the Burkholder--Davis--Gundy inequality and the bound on $\psi_x^2v(x)$, for every $p>1$,
+\begin{equation*}
+ \|\psi_x^{U_1}-\psi_x^U\|_p\leq C_p\bigl\|\bigl(H_{U_1}^{-1}(x,x)-H_U^{-1}(x,x)\bigr)^{\nf12}\bigr\|_p\leq C_pR^{-\gamma}\|\Xi_x\|_p\,,
+\end{equation*}
+and, letting $U_1$ increase to~$\Z^d$, we obtain~\eqref{e:localization} for $p>1$, hence for $p\geq1$, by part~(i) and Proposition~\ref{p:moments}(ii).
+\end{proof}
+
+\subsection{Local approximation of the conductances}\label{ss:local}
+We obtain the second input by conditioning~$\psi_x$ on the potential in the cube~$B_R(x)$. Indeed, since the potential is one-dependent, the resulting conductances have a finite range of dependence, and~\eqref{e:localization} gives the rate at which they approximate~$c$. For an integer $R\geq1$, $x\in\Z^d$ and $y\sim x$, the \textbf{local approximations} of~$\psi$ and of the conductances are
+\begin{equation*}
+ \psi_R(x)=\psi_x^{B_R(x)}=\E[\psi_x\mid\cF_{B_R(x)}],
+ \qquad c_R(x,y)=\beta\psi_R(x)\psi_R(y)\,,
+\end{equation*}
+the second equality being~\eqref{e:conditional-infinite}.
+
+\begin{proposition}[Local approximation of the conductances]\label{p:hypotheses}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Then the following statements hold.
+\begin{enumerate}
+\item The fields $c$ and~$c_R$ for $R\geq1$ are stationary, their laws are invariant under the coordinate permutations and reflections of~$\Z^d$, and, for every $q\geq1$, there exists $C(d,\beta,q)<\infty$ such that $\E[c_e^q+c_e^{-q}]+\E[c_R(e)^q+c_R(e)^{-q}]\leq C$ for every edge~$e$ and every $R\geq1$.
+\item For every $R\geq1$, the restrictions of~$c_R$ to finitely many sets of edges whose endpoints are at pairwise $\ell^\infty$ distance greater than $3(R+1)$ are independent.
+\item For every $q\geq1$, there exists $C(d,\beta,q)<\infty$ such that, for every $R\geq2$ and every edge~$e$,
+\begin{equation}\label{e:ratio-approx}
+ \Bigl\|\frac{c_e}{c_R(e)}-1\Bigr\|_q+\Bigl\|\frac{c_R(e)}{c_e}-1\Bigr\|_q\leq CR^{-\gamma}\,.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By~\eqref{e:lattice-law}, the law of~$V$ is invariant under every lattice automorphism~$\sigma$, and $\psi_x(V\circ\sigma)=\psi_{\sigma x}(V)$ and $\psi_R(x)(V\circ\sigma)=\psi_R(\sigma x)(V)$ since $\sigma$ maps $B_R(x)$ to~$B_R(\sigma x)$ and $\psi$ does not depend on the exhaustion (Proposition~\ref{p:cavity}). These identities give the invariance in part~(i), and~\eqref{e:moments-main} gives the moments. Part~(ii) follows from the one-dependence of~$V$, since $c_R(x,y)$ is a function of the restriction of~$V$ to $B_{R+1}(x)$. Each ratio minus one in~\eqref{e:ratio-approx} is a sum of two differences $\psi_z-\psi_R(z)$ at endpoints~$z$ of~$e$, multiplied by powers of $\psi$ and~$\psi_R$, so~\eqref{e:ratio-approx} follows from H\"older's inequality,~\eqref{e:moments-main}, and the bound $\|\psi_z-\psi_R(z)\|_p\leq C_pR^{-\gamma}$ for $p\geq1$, which is~\eqref{e:localization} with $U=B_R(z)$ and $\nf R2$ in place of~$R$.
+\end{proof}
+
+\subsection{Logarithmic concentration}\label{ss:logconc}
+We prove the tail bound~\eqref{e:log-tail-main} of Theorem~\ref{t:A}, in the notation of Section~\ref{s:moments}, by letting the block~$K_R$ in the doubling recursion~\eqref{e:closed-doubling} grow with~$a$, so that the coefficient of~$F_U(a)$ tends to zero. For this we need a rate for the convergence of~$b_R$ to one. The bound~\eqref{e:average-moment} for $\av_{K_R}\psi-1$, with $p=1$, gives
+\begin{equation}\label{e:quantitative-deficit}
+ 1-b_R=\frac12\E\Bigl(\sqrt{\av_{K_R}\psi}-1\Bigr)^2
+ \leq\frac12\E\bigl(\av_{K_R}\psi-1\bigr)^2\leq C_{d,\beta}R^{2-d}\,.
+\end{equation}
+
+Let $F_\infty(a)=\bP_\beta^0(T_\infty>a)$ for $a\geq1$. We now take $a=2^n$ and $R=\lfloor\sqrt n\rfloor$ in~\eqref{e:closed-doubling}, and bound its error term by the right side of~\eqref{e:profile-quantitative} with $r=n$ rather than by $C_{R,N,\beta}a^{-N}$. Since $(R+1)n\leq2n^{\nf32}$, this error term is at most $e^{-cn^2}$ for $n\geq n_0(d,\beta)$, and by~\eqref{e:quantitative-deficit} the coefficient of~$F_U(a)$ is at most $C_{d,\beta}n^{-\gamma}$. Letting $U$ increase along the cubes~$K_m$ and using~\eqref{e:infinite-local-time}, we obtain, for every $n\geq n_0$,
+\begin{equation}\label{e:log-tail-recursion}
+ F_\infty(2^{n+1})\leq C_{d,\beta}n^{-\gamma}F_\infty(2^n)+e^{-cn^2}\,.
+\end{equation}
+For $n\geq1$, the ratio of $e^{-(\nf\gamma2)(n+1)\log(n+1)}$ to $e^{-(\nf\gamma2)n\log n}$ is at least $(e(n+1))^{-\nf\gamma2}$, whereas $n^{-\gamma}/n^{-\nf\gamma2}$ and $e^{-cn^2}/e^{-(\nf\gamma2)(n+1)\log(n+1)}$ tend to zero, so induction on~$n$ gives $F_\infty(2^n)\leq C_{d,\beta}e^{-(\nf\gamma2)n\log n}$ for every $n\geq1$. Taking $n=\lfloor\nf t{\log2}\rfloor$, we obtain, for every $t\geq1$,
+\begin{equation*}
+ F_\infty(e^t)\leq C_{d,\beta}e^{-c_dt\log(2+t)}\,.
+\end{equation*}
+
+For finite $U\ni0$, we now transfer this bound to~$\psi_0^U$, which, by~\eqref{e:IG-conditional}, has law $\IG(1,\lambda_U)$ conditionally on~$\cF_{U\setminus\{0\}}$. Markov's inequality, the first identity in~\eqref{e:local-time-Laplace}, and the bound $T_U\leq T_\infty$ from the coupling in the proof of Proposition~\ref{p:moments}(iii) give, for $v\geq1$,
+\begin{equation*}
+ \P(\lambda_U\leq e^{-v})\leq e\E e^{-e^v\lambda_U}=eF_U(1+e^v)\leq eF_\infty(e^v)
+ \leq C_{d,\beta}e^{-c_dv\log(2+v)}\,.
+\end{equation*}
+If $\xi$ has law $\IG(1,\lambda)$, then the exponential Markov inequality bounds $\P(\xi\geq s)$ for $s>1$, and $\P(\xi\leq s)$ for $0<s<1$, by $\exp[-\lambda(s-1)^2/(2s)]$, so $\P(\xi\geq e^t)+\P(\xi\leq e^{-t})\leq2e^{-ce^{\nf t2}}$ for $t\geq2$ and $\lambda\geq e^{-\nf t2}$. Splitting according to whether $\lambda_U<e^{-\nf t2}$ and taking $v=\nf t2$ above, we obtain~\eqref{e:log-tail-main} for~$\psi_0^U$ when $t\geq2$, hence for $t\geq1$. By translation invariance, the bound holds for~$\psi_x^U$ uniformly over finite~$U$ and $x\in U$, and Fatou's lemma extends it to~$\psi_x$, since $\psi_x^{K_R}$ converges almost surely to~$\psi_x>0$.
+
+\begin{proof}[Proof of Theorem~\ref{t:A}]
+We proved the tail bound~\eqref{e:log-tail-main} above, and Proposition~\ref{p:moments} gives the moments of~$\psi_x^U$ and~$\psi_0$ in~\eqref{e:all-moments-main}. For finite $U\ni0$, we apply Proposition~\ref{p:reveal}(i) to the restriction of~$V$ to~$U$ and realize $H_U^{-1}(0,0)$ as the terminal bracket of a continuous martingale started at one with terminal value~$\psi_0^U$. As in the proof of~\citet*[Lemma~4.6]{Rapenne23}, the Burkholder--Davis--Gundy and Doob inequalities give $\E[H_U^{-1}(0,0)^q]\leq C_q\E|\psi_0^U-1|^{2q}$, which is bounded uniformly in~$U$ by Proposition~\ref{p:moments}. Monotone convergence gives the moments of~$\widehat G(0,0)$, and those of~$y_0$ follow since, conditionally on~$V$, the variable~$y_0$ is centered Gaussian with variance~$\widehat G(0,0)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{t:B}}\label{ss:thmB}
+We apply Theorem~\ref{t:general} on $\Omega=\R^{\Z^d}$ with the law of~$V$ and the shifts $(\tau_xV)_z=V_{x+z}$, which preserve this law by~\eqref{e:lattice-law}, to the conductances $c_{xy}=\beta\psi_x\psi_y$, the weights $m=\psi$, the local approximations~$c_R$ of Proposition~\ref{p:hypotheses}, and $\gamma=\nf{d-2}2$, so that $\theta$ depends only on~$d$. The conductances are stationary since $\psi_z(\tau_xV)=\psi_{x+z}(V)$ almost surely, as $\psi$ does not depend on the exhaustion (Proposition~\ref{p:cavity}). We check that hypotheses~(H1)--(H3) hold for some $M(d,\beta)\geq5$: (H1) by Proposition~\ref{p:hypotheses}(i) and~\eqref{e:moments-main}, (H2) by Proposition~\ref{p:hypotheses}(ii)--(iii), since $3(R+1)\leq5R$ for $R\geq2$, and (H3) by $\E\psi_x=1$, the identity $(\psi a)^{\mathsf T}g_U(\psi a)=a^{\mathsf T}H_U^{-1}a$ of Section~\ref{ss:forms}, and Proposition~\ref{p:Green-forms} with $p=2$ and with $\psi_x-1$ in place of $\psi_x^U-1$.
+
+The generators of~$X$ and~$\mathcal B$ are $-\psi^{-1}L_c$ and~$D\Delta$, so the functions~$u_L$ and~$u$ of Theorem~\ref{t:B}(i) are those of Theorem~\ref{t:general} with $m=\psi$. Hence~\eqref{e:general-dirichlet} is~\eqref{e:dirichlet-main}, and~\eqref{e:general-bracket} is~\eqref{e:bracket-main} since $f_L^{\mathsf T}H_{U_L}^{-1}f_L=(\psi f_L)^{\mathsf T}g_{U_L}(\psi f_L)$.
+
+\section{Consequences}\label{s:consequences}
+
+In this section we sketch the proofs of the consequences of Theorems~\ref{t:A} and~\ref{t:B} announced in Section~\ref{ss:intro-remarks}. Only the rates in Corollary~\ref{c:gauss}(iii)--(iv) use Theorem~\ref{t:B}.
+
+Throughout, $d\geq3$, and $\beta$ lies in the transient phase except in Corollary~\ref{c:VRW}(i). We work, as in Section~\ref{ss:thmB}, with the shifts of~$V$, which are ergodic since $V$ is one-dependent (Section~\ref{s:finite}), and under which $\psi$ and~$c$ are stationary. By Proposition~\ref{p:hypotheses}(i), the law of~$c_e$ does not depend on~$e$ and $\E[c_e+c_e^{-1}]<\infty$, so~\eqref{e:corrector} defines the effective conductivity~$A_*$ of~$c$, and $p\cdot A_*p$ is the minimum of $\|p-G\|_c^2$ over $G\in\cG$. The invariance of the law of~$V$ under the coordinate permutations and reflections of~$\Z^d$ gives $A_*=D\Id$ for some~$D$, the \textbf{diffusivity}. Since $\E G_1=0$ for $G\in\cG$, the choice $G=0$ and the Cauchy--Schwarz inequality $1=\E(1-G_1)\leq\|e_1-G\|_c(\E c_{0,e_1}^{-1})^{\nf12}$ give
+\begin{equation}\label{e:diffusivity}
+ A_*=D\Id\qquad\text{and}\qquad(\E c_e^{-1})^{-1}\leq D\leq\E c_e\,.
+\end{equation}
+By Lemma~\ref{l:diffusivity}, $D$ is the coefficient of Theorems~\ref{t:general} and~\ref{t:B}. For $z\in\R^d\setminus\{0\}$, let $\Gamma_D(z)=|z|^{2-d}/(D(d-2)|S^{d-1}|)$ be the Green function of $-D\Delta$ on~$\R^d$.
+
+\subsection{The invariance principle and the two-point functions}\label{ss:qip}
+
+\begin{corollary}[Invariance principle and two-point functions]\label{c:qip}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Let $D$ be the diffusivity~\eqref{e:diffusivity}. Then the following statements hold, where $N$ runs through the positive integers.
+\begin{enumerate}
+\item \underline{\emph{Quenched invariance principle}}: for almost every~$V$ and every $T>0$, the random walk~$X$ started at~$0$ satisfies
+\begin{equation*}
+ (N^{-1}X_{N^2t})_{0\leq t\leq T}\Longrightarrow(\mathcal B_t)_{0\leq t\leq T}
+ \quad\text{in }\mathbb D([0,T],\R^d)\,,
+\end{equation*}
+where $\mathcal B$ is a Brownian motion started at~$0$ with covariance $2Dt\Id$ at time~$t$.
+\item \underline{\emph{Two-point functions}}: for every $z\in\R^d\setminus\{0\}$,
+\begin{equation}\label{e:pointwise-main}
+ \lim_{N\to\infty}N^{d-2}\E[y_0y_{\lfloor Nz\rfloor}]
+ =\lim_{N\to\infty}N^{d-2}\Cov(\psi_0,\psi_{\lfloor Nz\rfloor})
+ =\Gamma_D(z)\,.
+\end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+Given~$V$, the \textbf{variable-speed walk} jumps from~$x$ to each $w\sim x$ at rate~$c_{xw}$, the \textbf{constant-speed walk}~$\widetilde X$ at rate~$c_{xw}/\mu_x$, where $\mu_x=\sum_{w\sim x}c_{xw}$, and, by~\eqref{e:network}, $X$ at rate~$c_{xw}/\psi_x$. For $m=\mu$ and $m=\psi$, dividing the rates $c_{xw}$ by~$m_x$ divides the covariance of the Brownian limit in the quenched invariance principle by~$\E m_0$~\citep*[Remark~1.5]{ADS15}.
+
+For part~(i), Theorem~\ref{t:A} gives the moment condition $\E[c_e^p+c_e^{-q}]<\infty$ of~\citet*[Theorem~1.3]{ADS15} for all $p,q<\infty$. The proofs of~\citet*{ADS15,ADS16} need only an ergodic measure-preserving action of~$\Z^d$ under which $c$, $\psi$ and~$\mu$ are stationary, so they apply to the shifts of~$V$, and, since gradients of local functions of~$V$ are dense in~$\cG$, the corrector of~\citet*[Section~2.1]{ADS15} is that of~\eqref{e:corrector}. The variable-speed walk therefore satisfies the quenched invariance principle with covariance $2A_*t=2Dt\Id$, with a factor two since the covariance of~\citet*[Proposition~2.5]{ADS15} sums over the $2d$ edges at the origin and~\eqref{e:corrector} over the $d$ edges $\{0,e_j\}$. So does~$X$, since $\E\psi_0=1$.
+
+For part~(ii), we fix $z\neq0$. Let $g$ be the Green function of~$L_c$ on~$\Z^d$, the Green kernel of~\citet*{ADS16} for~$\widetilde X$, whose Brownian limit has covariance $2Dt\Id/\E\mu_0$ by the proof of part~(i). Their local limit theorem, which~\citet*[Theorem~1.14]{ADS16} stated and whose proof they outlined (see also~\citet*[Theorem~5.2]{Gerard19}), gives $N^{d-2}g(0,\lfloor Nz\rfloor)\to\Gamma_D(z)$ almost surely, as its limit is $(\E\mu_0)^{-1}$ times the Green function $\E\mu_0\,\Gamma_D$ of this Brownian motion. Since $N^{d-2}\widehat G(0,\lfloor Nz\rfloor)=\psi_0\psi_{\lfloor Nz\rfloor}N^{d-2}g(0,\lfloor Nz\rfloor)\leq C_z\Xi_0\Xi_{\lfloor Nz\rfloor}$ by~\eqref{e:Green-envelope}, the moments of $\psi$ and~$\Xi$ (Theorem~\ref{t:A} and Proposition~\ref{p:spatial}(i)) give
+\begin{equation}\label{e:quenched-L1}
+ \lim_{N\to\infty}\E\bigl|N^{d-2}\widehat G(0,\lfloor Nz\rfloor)-\Gamma_D(z)\psi_0\psi_{\lfloor Nz\rfloor}\bigr|=0\,.
+\end{equation}
+Since $\E[y_0y_x]=\E\widehat G(0,x)=\Cov(\psi_0,\psi_x)=\E[\psi_0\psi_x]-1$ by~\eqref{e:infinite-covariance}, and $\E\widehat G(0,x)\to0$ as $|x|\to\infty$ by~\eqref{e:Green-envelope}, the limit~\eqref{e:quenched-L1} gives~\eqref{e:pointwise-main}.
+\end{proof}
+
+\subsection{Gaussian free field limits}\label{ss:gaussian}
+For real $f\in C_c^\infty(\R^d)$ and an integer $N\geq1$, let $f_N=(f(x/N))_{x\in\Z^d}$ and
+\begin{equation*}
+ \Psi_N(f)=N^{-\nf{d+2}2}\sum_x f(x/N)(\psi_x-1)
+ \quad\text{and}\quad \Upsilon_N(f)=N^{-\nf{d+2}2}\sum_xf(x/N)y_x\,.
+\end{equation*}
+For real $f\in C_c^\infty(Q)$, define $\Psi_{N,Q}(f)$ and~$\Upsilon_{N,Q}(f)$ in the same way with $\psi^{U_N}$ and~$y^{U_N}$ in place of $\psi$ and~$y$. Let $q_Q(f)=\int_Qf(-D\Delta_Q)^{-1}f$. For real $f,\tilde f\in C_c^\infty(\R^d)$, let $q(f,\tilde f)=\int f(-D\Delta)^{-1}\tilde f$ and $q(f)=q(f,f)$. Let $\lfloor u\rfloor$ act coordinatewise on $u\in\R^d$. We define the random functions
+\begin{equation*}
+ \mathscr P_N(u)=N^{\nf{d-2}2}(\psi_{\lfloor Nu\rfloor}-1)
+ \quad\text{and}\quad
+ \mathscr Y_N(u)=N^{\nf{d-2}2}y_{\lfloor Nu\rfloor}\,.
+\end{equation*}
+For $s\in\R$ and a tempered distribution~$u$, let $\|u\|_{H^{-s}}=\|(1-\Delta)^{-\nf s2}u\|_{L^2}$. The local Sobolev space $H^{-s}_{\mathrm{loc}}(\R^d)$ of distributions~$u$ with $\|\chi u\|_{H^{-s}}<\infty$ for every $\chi\in C_c^\infty(\R^d)$ is a separable Fr\'echet space with these seminorms. For $s>\nf{d-2}2$, a \textbf{Gaussian free field} with covariance $(-D\Delta)^{-1}$ is a random element~$\Phi$ of $H^{-s}_{\mathrm{loc}}(\R^d)$ such that, for every $n\geq1$ and all real $f_1,\ldots,f_n\in C_c^\infty(\R^d)$, the vector $(\langle\Phi,f_i\rangle)_{i\leq n}$ is centered Gaussian with covariance matrix $(q(f_i,f_j))_{i,j\leq n}$. These conditions determine the law of~$\Phi$. Such a field exists by Corollary~\ref{c:gauss}(ii).
+
+\begin{corollary}[Gaussian free field limits]\label{c:gauss}
+Let $d\geq3$ and $\beta>0$. We assume that the VRW is transient. Let $\theta$ be the exponent of Theorem~\ref{t:B}. Then the following statements hold, where $N$ runs through the positive integers.
+\begin{enumerate}
+\item \underline{\emph{Smooth averages}}: for all real $f,\tilde f\in C_c^\infty(\R^d)$, the pair $(\Psi_N(f),\Upsilon_N(\tilde f))$ converges in law to a pair of independent centered Gaussian variables with variances $q(f)$ and~$q(\tilde f)$.
+\item \underline{\emph{Fields}}: for every $s>\nf{d-2}2$, the pair $(\mathscr P_N,\mathscr Y_N)$ converges in law in $H^{-s}_{\mathrm{loc}}(\R^d)^2$ to a pair of independent Gaussian free fields with covariance $(-D\Delta)^{-1}$.
+\item \underline{\emph{Rate with wired boundary conditions}}: there exists $C(d,\beta)<\infty$ such that, for every $N\geq2$ and all real $f,\tilde f\in C_c^\infty(Q)$,
+\begin{equation*}
+ \left|\E e^{i\Psi_{N,Q}(f)+i\Upsilon_{N,Q}(\tilde f)}-e^{-\frac12q_Q(f)-\frac12q_Q(\tilde f)}\right|
+ \leq C\bigl(\|f\|_{C^3}^2+\|\tilde f\|_{C^3}^2\bigr)N^{-\theta}\,.
+\end{equation*}
+\item \underline{\emph{Rate in the whole space}}: for all real $f,\tilde f\in C_c^\infty(\R^d)$, there exists $C(d,\beta,f,\tilde f)<\infty$ such that, for every~$N$,
+\begin{equation*}
+ \left|\E e^{i\Psi_N(f)+i\Upsilon_N(\tilde f)}-e^{-\frac12q(f)-\frac12q(\tilde f)}\right|
+ \leq CN^{-\theta_1},
+ \qquad \theta_1=\frac{(d-2)\theta}{2d+6-\theta}\,.
+\end{equation*}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+Let $U\subset\Z^d$ be finite, let $a,b:\Z^d\to\R$ be supported in~$U$. Let $q_a,q_b\geq0$. Given~$V$, the variable $\sum_xb_xy_x^U$ is centered Gaussian with variance $b^{\mathsf T}H_U^{-1}b$, and, by Proposition~\ref{p:reveal}(i), we can realize $\sum_xa_x(\psi_x^U-1)$, jointly with~$V$, as the terminal value of a continuous martingale started at zero with terminal bracket $a^{\mathsf T}H_U^{-1}a$. The Dambis--Dubins--Schwarz theorem~\citep*[Chapter~V, Section~1]{RY99} and It\^o's formula for~$e^{iB_t}$ give
+\begin{equation}\label{e:cf-bound}
+ \Bigl|\E e^{i\sum_xa_x(\psi_x^U-1)+i\sum_xb_xy_x^U}-e^{-\frac12(q_a+q_b)}\Bigr|
+ \leq\tfrac12\E\bigl|a^{\mathsf T}H_U^{-1}a-q_a\bigr|+\tfrac12\E\bigl|b^{\mathsf T}H_U^{-1}b-q_b\bigr|\,.
+\end{equation}
+By~\eqref{e:Green-envelope}, letting $U$ increase to~$\Z^d$, we obtain~\eqref{e:cf-bound} with $\psi$, $y$ and~$\widehat G$ in place of $\psi^U$, $y^U$ and~$H_U^{-1}$, for finitely supported $a$ and~$b$.
+
+For part~(i), by this bound and L\'evy's continuity theorem, it suffices to show that $N^{-(d+2)}f_N^{\mathsf T}\widehat Gf_N$ converges to~$q(f)$ in~$L^1$. We fix $\delta\in(0,1)$ and a continuous $\chi_\delta:\R^d\to[0,1]$ equal to zero on $\{|w|\leq\nf\delta2\}$ and to one on $\{|w|\geq\delta\}$. By~\eqref{e:Green-envelope} and Proposition~\ref{p:spatial}(i), this form with $(1-\chi_\delta(\nf{(x-z)}N))\widehat G(x,z)$ in place of $\widehat G(x,z)$ has $L^1$ norm at most $C_f(\delta^2+N^{-2})$. With $\chi_\delta(\nf{(x-z)}N)\widehat G(x,z)$ instead, its $L^1$ distance to $\iint F_\delta\,d\pi_N\,d\pi_N$ tends to zero by stationarity, \eqref{e:quenched-L1} and dominated convergence, where $F_\delta(u,v)=f(u)f(v)\chi_\delta(u-v)\Gamma_D(u-v)$ is continuous and compactly supported, and $\pi_N=N^{-d}\sum_x\psi_x\delta_{x/N}$. By the multiparameter ergodic theorem~\citep*[see][]{Krengel85} and $\E\psi_0=1$, $\pi_N$ converges vaguely to Lebesgue measure almost surely, so, by the moments of~$\psi$, $\iint F_\delta\,d\pi_N\,d\pi_N$ converges in~$L^1$ to $\iint F_\delta$, which is within $C_f\delta^2$ of~$q(f)$.
+
+For part~(ii), we fix $t$ with $\nf{d-2}2<t<\min\{s,\nf d2\}$. By~\eqref{e:infinite-covariance}, \eqref{e:Green-envelope} and Proposition~\ref{p:spatial}(i), the covariances of $\mathscr P_N$ and~$\mathscr Y_N$ at $(u,v)$ are at most $C(|u-v|+N^{-1})^{2-d}$. The kernel of $(1-\Delta)^{-t}$ is at most $C|u-v|^{2t-d}$, so $\E\|\chi\mathscr P_N\|_{H^{-t}}^2+\E\|\chi\mathscr Y_N\|_{H^{-t}}^2$ is bounded uniformly in~$N$ for every $\chi\in C_c^\infty(\R^d)$, and Rellich's theorem gives tightness in $H^{-s}_{\mathrm{loc}}(\R^d)^2$. The pairings $\langle\mathscr P_N,f\rangle$ and $\langle\mathscr Y_N,f\rangle$ are $\Psi_N(f)$ and~$\Upsilon_N(f)$ with $f(x/N)$ replaced by the average of~$f$ over $N^{-1}(x+[0,1)^d)$, so~\eqref{e:average-moment} for $\psi-1$ and~\eqref{e:Green-envelope} bound the differences by $C_fN^{-1}$ in~$L^2$. By part~(i), every subsequential limit in law is therefore a pair of independent Gaussian free fields.
+
+Part~(iii) follows from~\eqref{e:cf-bound} with $U=U_N$, $a=N^{-\nf{d+2}2}f_N$, $b=N^{-\nf{d+2}2}\tilde f_N$, $q_a=q_Q(f)$ and $q_b=q_Q(\tilde f)$, and from Theorem~\ref{t:B}(ii) with $L=N$.
+
+For part~(iv), we fix $K\geq2$ such that $f$ and~$\tilde f$ vanish outside $(-K,K)^d$, let $R\geq4K$ with $RN$ an even integer, and let $U=U_{RN}-\nf{RN}2\one$. Let $a=N^{-\nf{d+2}2}f_N$. By the infinite-volume form of~\eqref{e:cf-bound}, with $b=N^{-\nf{d+2}2}\tilde f_N$, it suffices to bound $\E|a^{\mathsf T}\widehat Ga-q(f)|$ by $C_f(R^{2-d}+R^{d+8-\theta}N^{-\theta})$ for every real $f\in C_c^\infty(\R^d)$ vanishing outside $(-K,K)^d$.
+\begin{itemize}
+\item By~\eqref{e:conditional-covariance}, the form $a^{\mathsf T}(\widehat G-H_U^{-1})a$, nonnegative by the second identity in~\eqref{e:reveal-increments}, has expectation $\E|\sum_xa_x(\psi_x-\psi_x^U)|^2$, which is at most $C_fR^{2-d}$ by~\eqref{e:localization}, since $\sum_x|a_x|\leq C_fN^{\nf{d-2}2}$.
+\item The rescaled function $\phi(z)=R^{\nf{d+2}2}f(R(z-\nf12\one))$ lies in $C_c^\infty(Q)$ and satisfies $a_x=(RN)^{-\nf{d+2}2}\phi(\nf x{RN}+\nf12\one)$ and $\|\phi\|_{C^3}^2\leq R^{d+8}\|f\|_{C^3}^2$, so the stationarity of~$V$ and Theorem~\ref{t:B}(ii) with $L=RN$ give $\E|a^{\mathsf T}H_U^{-1}a-q_Q(\phi)|\leq C\|f\|_{C^3}^2R^{d+8-\theta}N^{-\theta}$.
+\item Rescaling gives $q_Q(\phi)=\int f(-D\Delta_{Q_R})^{-1}f$ with $Q_R=(-\nf R2,\nf R2)^d$, and the maximum principle gives $|q_Q(\phi)-q(f)|\leq C_fR^{2-d}$.
+\end{itemize}
+With $\theta_2=\nf\theta{(2d+6-\theta)}$, the least $R\geq\max\{4K,N^{\theta_2}\}$ with $RN$ an even integer is at most $(4K+2)N^{\theta_2}$, and $\theta_2(d+8-\theta)-\theta=-(d-2)\theta_2=-\theta_1$, so $R^{2-d}+R^{d+8-\theta}N^{-\theta}\leq C_KN^{-\theta_1}$ for this~$R$.
+\end{proof}
+
+\subsection{The vertex-reinforced walk}\label{ss:VRW}
+Let $(Z_n)_{n\geq0}$ be the jump chain of the VRW~$Y$ (Section~\ref{ss:model}).
+
+\begin{corollary}[The vertex-reinforced walk]\label{c:VRW}
+Let $d\geq3$ and $\beta>0$. Then the following statements hold.
+\begin{enumerate}
+\item \underline{\emph{Expected occupation times}}: for every $x\in\Z^d$,
+\begin{equation}\label{e:occupation}
+ \bE_\beta^0\int_0^\infty\one_{\{Y_t=x\}}\,dt=\E\widehat G(0,x)\in[0,\infty]\,.
+\end{equation}
+In particular, the VRW is transient if and only if the expected time it spends at the origin is finite.
+\item \underline{\emph{Functional central limit theorem}}: if the VRW is transient, then, for every $T>0$, under~$\bP_\beta^0$,
+\begin{equation*}
+ \bigl(n^{-\nf12}Z_{\lfloor nt\rfloor}\bigr)_{0\leq t\leq T}\Longrightarrow(\mathcal B_t)_{0\leq t\leq T}
+ \quad\text{in }\mathbb D([0,T],\R^d)\,,
+\end{equation*}
+where $\mathcal B$ is a Brownian motion started at~$0$ with covariance $\sigma^2t\Id$ at time~$t$, and $\sigma^2=D/(d\beta\E[\psi_0\psi_{e_1}])$.
+\item \underline{\emph{Green function}}: if the VRW is transient, then, for every $z\in\R^d\setminus\{0\}$,
+\begin{equation*}
+ \lim_{N\to\infty}N^{d-2}\bE_\beta^0\int_0^\infty\one_{\{Y_t=\lfloor Nz\rfloor\}}\,dt
+ =\Gamma_D(z)\,,
+\end{equation*}
+where $N$ runs through the positive integers.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+For part~(i), let $U\ni0$ be finite, let $x\in U$, and, for $\varepsilon\geq0$, let $\E_\varepsilon$ be the expectation for the $H^{2|2}$ model on~$U$ with magnetic field $\eta^U+\varepsilon\one$, whose potential has law $\nu_{\beta\operatorname{Adj}_U,\eta^U+\varepsilon\one}$ (Section~\ref{ss:root}), so that $\E_0$ is that of the restriction of~$V$ to~$U$. Its spin coordinate~$y$ is that of~\citet*[(39)]{BHS19}, and, as in their Remark~1.4, the proof of their Theorem~1.2 applies for $\varepsilon>0$. Their identity~(11) becomes
+\begin{equation*}
+ \E_\varepsilon H_U^{-1}(0,x)=\int_0^\infty\bE\Bigl[\one_{\{Y^U_t=x\}}\exp\Bigl(-\int_0^t(\eta^U_{Y^U_s}+\varepsilon)\,ds\Bigr)\Bigr]\,dt\,,
+\end{equation*}
+where $Y^U$ is the VRW on~$U$ with weights~$\beta$ started at~$0$. Letting $\varepsilon\downarrow0$, we obtain this identity for $\varepsilon=0$, since, by~\eqref{e:finite-density}, the density of $\nu_{\beta\operatorname{Adj}_U,\eta^U+\varepsilon\one}$ with respect to $\nu_{\beta\operatorname{Adj}_U,\eta^U}$ is at most $e^{\varepsilon|U|}$ and tends to one. Since unvisited sites have local time one, the VRW~$Y$ on~$\Z^d$, until it leaves~$U$, has the law of~$Y^U$ killed at rate~$\eta^U_{Y^U_t}$ at time~$t$~\citep*[proof of Theorem~1.1]{BHS19}. Hence $\E H_U^{-1}(0,x)$ is the expected time that~$Y$ spends at~$x$ before leaving~$U$, and letting $U$ increase to~$\Z^d$ gives~\eqref{e:occupation} by~\eqref{e:Ghat}, since $Y$ does not explode. Finally, $\E\widehat G(0,0)$ is finite in the transient phase by Theorem~\ref{t:A}, and infinite in the recurrent phase, where $\widehat G(0,0)^{-1}$ has the chi-squared law with one degree of freedom (Proposition~\ref{p:cavity}(ii)).
+
+For part~(ii), by~\citet*[Theorem~1(iii) and~(2.6)]{SZ19}, $(Z_n)$ is a mixture, over~$V$ and an independent $\mathrm{Gamma}(\nf12,1)$ variable~$\zeta$, of Markov chains started at~$0$, transient by their Theorem~1(iv). For almost every~$V$ and every $\zeta>0$, the chain for $(V,\zeta)$ and the jump chain of~$X$ started at~$0$, which is transient, have the same law after their last visits to~$0$~\citep*[Section~9, proof of Theorem~3, using Corollary~3(iii)]{SZ19}. The invariance principle for~$\widetilde X$ in the proof of Corollary~\ref{c:qip}(ii) implies that of part~(ii), with covariance $2Dt\Id/\E\mu_0$, for the jump chain of~$X$, which is that of~$\widetilde X$, whose total jump rate is one. Since the last-visit times are finite, it holds for~$(Z_n)$ given $(V,\zeta)$, hence under~$\bP_\beta^0$. Since the law of~$c_e$ does not depend on~$e$, $\E\mu_0=2d\beta\E[\psi_0\psi_{e_1}]=2D/\sigma^2$.
+
+Part~(iii) follows from~\eqref{e:occupation} and Corollary~\ref{c:qip}(ii), since $\E\widehat G(0,x)=\E[y_0y_x]$.
+\end{proof}
+
+\appendix
+
+\section{Homogenization under local approximation}\label{s:homogenization}
+
+We prove a quantitative homogenization theorem for stationary random conductances and random weights (Theorem~\ref{t:general}) under lattice symmetry and moments of a fixed order~(H1), an approximation of the conductances by conductances with a finite range of dependence, with an error polynomially small in the range~(H2), and bounds on the weights and on quadratic forms of the Green function~(H3). Theorem~\ref{t:B} is the case of the conductances $c_{xy}=\beta\psi_x\psi_y$ with the weights~$\psi$ (Section~\ref{ss:thmB}). Our proof follows, on~$\Z^d$, the high-contrast homogenization argument of~\citet*{ArmstrongKuusi25} (see also~\citet*{AKL26}). For conductances with a finite range of dependence, \citet*[Theorem~6.1]{ArmstrongKuusi25} as stated gives only a logarithmic rate. However, its proof gives a polynomial rate (Proposition~\ref{p:finite-range}). In that proof, we take from their Sections~3 and~4 one estimate, which they derive from weak norms of the gradient and the flux: the bound~\eqref{e:weak-input-hc}--\eqref{e:weak-input} of the gap~$\delta_n$ of Proposition~\ref{p:finite-range}(i) by the variances of the coarse-grained matrices and by the decrease of the gap across scales. We state it on the lattice and sketch its transcription. Apart from the identities of their Section~2 (Step~1 of that proof), we prove everything else in full.
+
+Let $\P$ be a probability measure on a measurable space~$\Omega$, with a measure-preserving action $(\tau_x)_{x\in\Z^d}$ of~$\Z^d$. Random conductances $c=(c_e)$ on the edges of~$\Z^d$ are \textbf{stationary} if $c_{x+e}=c_e\circ\tau_x$ for every $x\in\Z^d$ and every edge~$e$. For conductances~$c$ and a finite set $U\subset\Z^d$, let the operators $L_c=\nabla^*c\nabla$ and~$L_{c,U}$ and the Dirichlet Green function $g_U=L_{c,U}^{-1}$ of~$c$ on~$U$, extended by zero outside $U\times U$, be as in Section~\ref{ss:forms}. For stationary~$c$ with $\E[c_e+c_e^{-1}]<\infty$ for every edge~$e$, let $\mathcal H_c$ be the Hilbert space of random vectors $F=(F_1,\ldots,F_d)$ on~$\Omega$ with $\|F\|_c^2=\E\sum_jc_{0,e_j}F_j^2<\infty$, with the associated inner product $\langle\cdot,\cdot\rangle_c$. Let $\cG$ be the closure in~$\mathcal H_c$ of the gradients $\nabla\varphi$, with $\nabla_j\varphi=\varphi\circ\tau_{e_j}-\varphi$, of bounded measurable functions~$\varphi$ on~$\Omega$. Let $\Pi$ be the orthogonal projection onto~$\cG$. For $p,q\in\R^d$, viewed as constant elements of~$\mathcal H_c$, the \textbf{effective conductivity}~$A_*$ of~$c$ is defined by
+\begin{equation}\label{e:corrector}
+ F_p=(\Id-\Pi)p,\qquad p\cdot A_*q=\langle F_p,F_q\rangle_c\,.
+\end{equation}
+This is the classical construction of the corrector~\citep*{Kozlov85,KV86,DMFGW89}. See~\citet*[Section~3.2]{Biskup11} and~\citet*[Section~2.1]{ADS15}.
+
+Let $\gamma>0$ and $M\geq2$. Let $P=64(d+1)$ and $P_\gamma=\max\{64,\lceil\nf{2d}\gamma\rceil\}$. Let $Q$, $U_L$ and~$\Delta_Q$ be as in Section~\ref{ss:model}. Let $c$ be stationary random conductances, let $m=(m_x)_{x\in\Z^d}$ be positive random weights, and, for every integer $R\geq2$, let $c_R$ be random conductances, all defined on~$\Omega$. For deterministic $a:\Z^d\to\R$, write $ma=(m_xa_x)_x$ and $\mathcal K(a)=\sum_{x,y}|a_xa_y|(1+|x-y|)^{2-d}$. We assume the following.
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+\item The law of every~$c_R$ is invariant under the translations of~$\Z^d$, the laws of~$c$ and of every~$c_R$ are invariant under the coordinate permutations and reflections of~$\Z^d$, and, for every edge~$e$, every $x\in\Z^d$ and every $R\geq2$,
+\begin{equation*}
+ \E\bigl[c_e^P+c_e^{-P}+c_R(e)^P+c_R(e)^{-P}+m_x^P\bigr]\leq M^P\,.
+\end{equation*}
+\item For every $R\geq2$, the restrictions of~$c_R$ to finitely many sets of edges whose endpoints are at pairwise $\ell^\infty$ distance greater than~$MR$ are independent, and, for every edge~$e$,
+\begin{equation*}
+ \Bigl\|\frac{c_e}{c_R(e)}-1\Bigr\|_{P_\gamma}+\Bigl\|\frac{c_R(e)}{c_e}-1\Bigr\|_{P_\gamma}\leq MR^{-\gamma}\,.
+\end{equation*}
+\item For every $x\in\Z^d$, $\E m_x=1$, and, for every finite $U\subset\Z^d$ and every deterministic $a:\Z^d\to\R$ supported in~$U$,
+\begin{equation*}
+ \bigl\|(ma)^{\mathsf T}g_U(ma)\bigr\|_2\leq M\mathcal K(a)
+ \quad\text{and}\quad
+ \Bigl\|\sum_xa_x(m_x-1)\Bigr\|_4\leq M\mathcal K(a)^{\nf12}\,.
+\end{equation*}
+\end{enumerate}
+
+\begin{theorem}[Homogenization under local approximation]\label{t:general}
+Let $d\geq3$, $\gamma>0$ and $M\geq2$, and assume~\textup{(H1)}--\textup{(H3)}. Then the effective conductivity~\eqref{e:corrector} of~$c$ is $A_*=D\Id$ for some $D\in[M^{-1},M]$, and there exist an exponent $\theta(d,\gamma)\in(0,\nf12]$ and $C(d,\gamma,M)<\infty$ such that the following holds. For every integer $L\geq2$ and every real $f\in C_c^\infty(Q)$, let $f_L(x)=f(x/L)$, let $u_L$ vanish outside~$U_L$ and solve $L^2L_cu_L=mf_L$ in~$U_L$. Let $u=(-D\Delta_Q)^{-1}f$. Then
+\begin{equation}\label{e:general-dirichlet}
+ \left(\E L^{-d}\sum_{x\in U_L}m_x|u_L(x)-u(x/L)|^2\right)^{\nf12}\leq C\|f\|_{C^3}L^{-\nf\theta3}
+\end{equation}
+and
+\begin{equation}\label{e:general-bracket}
+ \E\left|L^{-(d+2)}(mf_L)^{\mathsf T}g_{U_L}(mf_L)-\int_Qf(-D\Delta_Q)^{-1}f\right|\leq C\|f\|_{C^3}^2L^{-\theta}\,.
+\end{equation}
+\end{theorem}
+
+\subsection{Coarse-grained matrices}\label{ss:coarse-def}
+We measure the conductances on a lattice cube~$\square$ by two coarse-grained matrices, $A_\square$ from a Dirichlet problem with affine boundary values and~$B_\square$ from a Neumann problem with a constant flux. For constant conductances, $A_\square$ and~$B_\square^{-1}$ both equal the constant times~$\Id$. However, in general $B_\square^{-1}\preceq A_\square$, and the energy~\eqref{e:J-response} of the difference of the two optimizers measures how far the conductances on~$\square$ are from behaving like constant conductances at the scale of~$\square$.
+
+Let $c$ be a field of positive conductances and $\square$ a lattice cube of side~$L$. The \textbf{face weight} of an edge $e\subset\square$, that is, with both endpoints in~$\square$, is $w_\square(e)=2^{-k(e)}$, where $k(e)$ is the number of $(d-1)$-dimensional faces of~$\square$ that contain~$e$. The face weights add under subdivision: if the convex hull of~$\square$ is the union of the convex hulls of lattice cubes with pairwise disjoint interiors, then $w_\square(e)$ is the sum of the face weights of~$e$ in those cubes that contain~$e$. In particular, in each direction, the face weights sum to~$L^d$. The energy per unit volume and the mean gradient of a function~$u$ on~$\square$ are
+\begin{equation}\label{e:energy}
+ \cE_\square(u)=L^{-d}\sum_{e\subset\square}w_\square(e)c_e|\nabla u(e)|^2\,,
+ \qquad \mathscr G_\square(u)=L^{-d}\sum_{e\subset\square}w_\square(e)\nabla u(e)e_{j(e)}\,,
+\end{equation}
+where $j(e)=j$ for the edge $e=\{x,x+e_j\}$, and $\cE_\square(u,v)$ denotes the polarization of~$\cE_\square$. The \textbf{coarse-grained matrices} $A_\square$ and $B_\square$ are defined, for $p,q\in\R^d$, by
+\begin{equation}\label{e:AB}
+ p\cdot A_\square p=\min_{u=p\cdot x\text{ on the vertex boundary of }\square}\cE_\square(u),
+ \qquad q\cdot B_\square q=\max_u\bigl\{2q\cdot\mathscr G_\square(u)-\cE_\square(u)\bigr\}\,.
+\end{equation}
+The matrices $A_\square$ and~$B_\square^{-1}$ are lattice versions of the matrices $\mathbf s(\square)$ and~$\mathbf s_*(\square)$ of~\citet*[Section~2.3]{ArmstrongKuusi25}, which go back to~\citet*{AS16} and~\citet*{AM16} (see also~\citet*{AKM19}). Let $u_D(\square,p)$ be the minimizer and $u_N(\square,q)$ a maximizer in~\eqref{e:AB}, so that, for every function~$v$ on~$\square$,
+\begin{equation}\label{e:Neumann-Euler}
+ \cE_\square(u_N(\square,q),v)=q\cdot\mathscr G_\square(v)\,.
+\end{equation}
+For $\phi_\square=u_N(\square,q)-u_D(\square,p)$, this identity and $\mathscr G_\square(u_D(\square,p))=p$ give
+\begin{equation}\label{e:J-response}
+ \mathcal J(\square,p,q):=\frac12\cE_\square(\phi_\square)
+ =\frac12p\cdot A_\square p+\frac12q\cdot B_\square q-p\cdot q\,,
+\end{equation}
+and, since $\mathcal J\geq0$, the choice $p=A_\square^{-1}q$ gives the duality $A_\square^{-1}\preceq B_\square$. Testing~\eqref{e:AB} with $p\cdot x$, and maximizing edge by edge in the definition of~$B_\square$, we get
+\begin{equation}\label{e:coefficient-upper}
+ A_\square\preceq\diag_jL^{-d}\sum_{e\parallel e_j}w_\square(e)c_e
+ \quad\text{and}\quad
+ B_\square\preceq\diag_jL^{-d}\sum_{e\parallel e_j}w_\square(e)c_e^{-1}\,,
+\end{equation}
+where the sums run over the edges of~$\square$ in direction~$e_j$. A lattice cube of side~$3^k$ has \textbf{scale}~$k$. Let $\square_n=\{0,\ldots,3^n\}^d$ and, for integers $0\leq k\leq n$, let $\mathcal P_k(\square_n)=\{3^ky+\square_k:y\in\{0,\ldots,3^{n-k}-1\}^d\}$ be the set of \textbf{children} of~$\square_n$ at scale~$k$. Let $\mathbf X_\square=\diag(A_\square,B_\square)$ and $\mathcal S=\left(\begin{smallmatrix}0&\Id\\\Id&0\end{smallmatrix}\right)$. Let $S_{n,k}$ be the average of~$\mathbf X_\square$ over $\square\in\mathcal P_k(\square_n)$. Gluing the minimizers of the children, splitting the dual functional over them, and using the duality, we obtain
+\begin{equation}\label{e:matrix-sandwich}
+ \mathcal SS_{n,k}^{-1}\mathcal S\preceq \mathbf X_{\square_n}\preceq S_{n,k}\,.
+\end{equation}
+The displays~\eqref{e:J-response}--\eqref{e:matrix-sandwich} are lattice versions of~\citet*[(2.11) and (2.21)--(2.24)]{ArmstrongKuusi25}.
+
+\subsection{Conductances with a finite range of dependence}\label{ss:finite-range}
+By~\eqref{e:matrix-sandwich} and the duality, the mean of~$A_{\square_n}$ decreases in~$n$, the inverse of the mean of~$B_{\square_n}$ increases, and the first is the larger, so a bound on their difference~$\delta_n$ is a rate of convergence for both. We prove such a bound for conductances with a finite range of dependence.
+
+\begin{proposition}[Rate under a finite range of dependence]\label{p:finite-range}
+Let $d\geq2$, $M\geq2$, and $R\geq0$. Let $P=64(d+1)$. Let $c$ be a field of positive conductances on the edges of~$\Z^d$ whose law is invariant under the translations, the coordinate permutations and the reflections of~$\Z^d$, such that the restrictions of~$c$ to finitely many sets of edges whose endpoints are at pairwise $\ell^\infty$ distance greater than~$R$ are independent, and
+\begin{equation}\label{e:FR-moments}
+ \sup_e\bigl(\E[c_e^P+c_e^{-P}]\bigr)^{\nf1P}\leq M\,.
+\end{equation}
+Then the following statements hold.
+\begin{enumerate}
+\item For every $n\geq0$, there exist $a_n,b_n\in[M^{-1},M]$ such that $\E A_{\square_n}=a_n\Id$ and $\E B_{\square_n}=b_n\Id$. They decrease in~$n$, and the gap $\delta_n=a_n-b_n^{-1}$ satisfies $0\leq\delta_n\leq M$.
+\item There exist $\kappa_d=\kappa(d)\in(0,1)$, $C(d)<\infty$ and $C(d,M)<\infty$ such that, for every $n\geq r_R=\lceil\log_3(C(d)(R+1))\rceil$,
+\begin{equation*}
+ \delta_n\leq C(d,M)3^{-\kappa_d(n-r_R)}\,.
+\end{equation*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of part~(i)]
+By the symmetries, the means are scalar. By the upper bound in~\eqref{e:matrix-sandwich} and translation invariance, they decrease, as in~\citet*[(2.97)]{ArmstrongKuusi25}. By~\eqref{e:coefficient-upper} and~\eqref{e:FR-moments}, $a_n,b_n\leq M$. By the duality and the convexity of matrix inversion, $a_nb_n\geq1$, hence the lower bounds and $0\leq\delta_n\leq a_n\leq M$.
+\end{proof}
+
+\begin{proof}[Sketch of the proof of part~(ii)]
+We follow the proof of~\citet*[Theorem~6.1]{ArmstrongKuusi25}. In their notation, that theorem bounds their renormalized ellipticity ratio at scale~$n$ by $1+\Upsilon_1\omega_m^2+C3^{-\kappa(n-m-4m_0)}$, where~$\omega_m$, the rate in their concentration assumption~(P3$'$) for averages over the subcubes of scale~$m$, is required in every cube of scale between $m+L_1\log(L_2m)$ and~$m/\beta_{\mathrm{AK}}$, for the constants $L_1,L_2\geq1$ and $\beta_{\mathrm{AK}}\in[0,1)$ of~(P3$'$). A finite range of dependence therefore gives only $\omega_m$ decaying like a power of~$m$. We use instead our concentration~\eqref{e:FR-conc}, whose right side decays geometrically in the difference of the scales: it replaces the term $\Upsilon_1\omega_{m_1}^2$ in their variance bound~(6.20) by the squared gap, as in~\eqref{e:FR-fluct} and their Section~4, and removes the term $\Upsilon_1\omega_m^2$.
+
+\emph{Step 1.} We recall the identities of~\citet*[Section~2]{ArmstrongKuusi25}, which hold exactly on the lattice since the face weights add under subdivision. The function~$\phi_\square$ maximizes $-\nf12\cE_\square(u)-\cE_\square(p\cdot x,u)+q\cdot\mathscr G_\square(u)$ over the functions~$u$ on~$\square$ with $L_cu=0$ at the vertices of~$\square$ off its vertex boundary, with maximum $\mathcal J(\square,p,q)$~\citep*[(2.9)]{ArmstrongKuusi25}. The mean gradient $\mathscr G_\square(\phi_\square)$ and the mean flux $L^{-d}\sum_{e\subset\square}w_\square(e)c_e\nabla\phi_\square(e)e_{j(e)}$ of~$\phi_\square$ are $B_\square q-p$ and $q-A_\square p$, and, for $0\leq k\leq n$, the difference $\av_{\square\in\mathcal P_k(\square_n)}\mathcal J(\square,p,q)-\mathcal J(\square_n,p,q)$ equals $\nf12\av_{\square}\cE_{\square}(\phi_{\square}-\phi_{\square_n})$~\citep*[(2.29)--(2.31) and (3.45)]{ArmstrongKuusi25}. From now on, we take $|p|=1$ and $q=b_n^{-1}p$. Then~\eqref{e:J-response} gives $\E\cE_{\square_n}(\phi_{\square_n})=\delta_n$ and $\E\av_{\square\in\mathcal P_k(\square_n)}\mathcal J(\square,p,q)-\E\mathcal J(\square_n,p,q)\leq C(d,M)(\delta_k-\delta_n)$.
+
+\emph{Step 2.} We prove~\eqref{e:FR-conc} and normalize the conductances. Let $\overline{\mathbf X}_\ell=\E\mathbf X_{\square_\ell}=\diag(a_\ell\Id,b_\ell\Id)$. We write $\|Z\|_s=(\E\|Z\|^s)^{\nf1s}$ for a random matrix~$Z$. For $\ell\geq r_R$, distinct children $3^\ell y+\square_\ell$ of~$\square_k$ whose~$y$ have the same coordinate parities are at $\ell^\infty$ distance greater than~$R$, hence independent, and identically distributed, so the Marcinkiewicz--Zygmund inequality in each of these $2^d$ classes gives, for $r_R\leq\ell\leq k$,
+\begin{equation}\label{e:FR-conc}
+ \|S_{k,\ell}-\overline{\mathbf X}_\ell\|_P\leq C_d3^{-d(k-\ell)/2}\|\mathbf X_{\square_\ell}-\overline{\mathbf X}_\ell\|_P\,,
+\end{equation}
+where $\|\mathbf X_{\square_\ell}\|_P\leq C_dM$ by~\eqref{e:coefficient-upper} and~\eqref{e:FR-moments}. Let $v_k=\E\|\mathbf X_{\square_k}-\overline{\mathbf X}_k\|^2$. By~\eqref{e:matrix-sandwich}, $Z=S_{k,\ell}-\mathbf X_{\square_k}\succeq0$, so $\E\|Z\|\leq\tr(\overline{\mathbf X}_\ell-\overline{\mathbf X}_k)\leq C(d,M)(\delta_\ell-\delta_k)$. Interpolating with $\|Z\|_4\leq C_dM$ and writing $\mathbf X_{\square_k}-\overline{\mathbf X}_k=(S_{k,\ell}-\overline{\mathbf X}_\ell)-(Z-\E Z)$, we obtain, for $r_R\leq\ell\leq k$,
+\begin{equation}\label{e:FR-var}
+ v_k\leq C(d,M)\bigl(3^{-d(k-\ell)}+(\delta_\ell-\delta_k)^{\nf23}\bigr)\,.
+\end{equation}
+
+We now fix $\varepsilon\in(0,1]$. Let $n_0\geq r_R$ satisfy $\delta_{n_0}\leq\varepsilon/M$ (Step~4). We divide~$c$ by $D_0=(a_{n_0}/b_{n_0})^{\nf12}\in[M^{-1},M]$, the scalar case of the normalization in~\citet*[(3.14)]{ArmstrongKuusi25}, and keep the notation for the normalized conductances. Since $A_\square$ and~$B_\square$ are homogeneous of degrees $1$ and~$-1$ in the conductances, \eqref{e:FR-moments} holds with $M^2$ in place of~$M$, the gaps become $\delta_k/D_0\leq\varepsilon$ for $k\geq n_0$, and $a_{n_0}=b_{n_0}=\sigma\leq1+\varepsilon$, where $\sigma^2=a_{n_0}b_{n_0}=1+b_{n_0}\delta_{n_0}$ is unchanged. The monotonicity of the means and $a_kb_k\geq1$ give, for $k\geq n_0$,
+\begin{equation}\label{e:FR-normalized}
+ \sigma^{-1}\Id\preceq\overline{\mathbf X}_k\preceq\sigma\Id\,.
+\end{equation}
+Since $0\preceq\mathbf X_{\square_k}\preceq S_{k,n_0}$ and $\E S_{k,n_0}=\sigma\Id$, \eqref{e:FR-conc} bounds $\|\mathbf X_{\square_k}\|_P-\sigma$ and $\|(\mathbf X_{\square_k}-\sigma\Id)_+\|_P$ by $C_dM^23^{-d(k-n_0)/2}$ for $k\geq n_0$, and the latter is at most $C_dM^2$ for $k<n_0$. Since $\nf18>\nf dP$, a union bound over the $3^{d(n-k)}$ children at scale~$k$ gives, for $n\geq n_0$,
+\begin{equation}\label{e:FR-max}
+ \Bigl\|\sup_{0\leq k\leq n}3^{-(n-k)/8}\max_{\square\in\mathcal P_k(\square_n)}\|(\mathbf X_\square-\sigma\Id)_+\|\Bigr\|_P\leq C_dM^23^{-(\nf18-\nf dP)(n-n_0)}\,.
+\end{equation}
+Hence, for $n_1=n_0+\lceil C_d\log(2+M)\rceil$, we have $\|\mathbf X_{\square_k}\|_P\leq3$ for $k\geq n_1$, and the right side of~\eqref{e:FR-max} is at most $3^{-(\nf18-\nf dP)(n-n_1)}$ for $n\geq n_1$.
+
+\emph{Step 3.} We state the weak-norm input, the lattice version of~\citet*[(3.55) and~(3.68) in the proofs of Lemmas~3.7 and~3.8, and~(4.17) in Lemma~4.5]{ArmstrongKuusi25}. There exist $\kappa_0(d)\in(0,1]$ and $\varepsilon_0(d)\in(0,1]$ such that, for $n\geq r_R+4$,
+\begin{equation}\label{e:weak-input-hc}
+ \delta_n^2\leq C(d,M)\Bigl(\sum_{k=r_R}^n3^{-\kappa_0(n-k)}(v_k+\delta_k-\delta_n)+3^{-\kappa_0(n-r_R)}\Bigr)\,,
+\end{equation}
+and such that, if $\varepsilon\leq\varepsilon_0$ in Step~2, then the normalized conductances satisfy, for $n\geq n_1+4$,
+\begin{equation}\label{e:weak-input}
+ \delta_n\leq C_d\Bigl(\sum_{k=n_1}^n3^{-\kappa_0(n-k)}(v_k+\delta_k-\delta_n)+3^{-\kappa_0(n-n_1)}\Bigr)\,.
+\end{equation}
+The moments enter~\eqref{e:weak-input} through~\eqref{e:FR-moments}, with $M^2$ in place of~$M$, through~\eqref{e:FR-max}, and through $\|\mathbf X_{\square_k}\|_P\leq3$. Our choice of~$n_1$ makes its constant depend only on~$d$.
+
+On the lattice, the weak norm~$\|\cdot\|_-$ of edge fields on~$\square_n$ is the normalized $L^2$ norm, on the torus of side $2\cdot3^n$, of $(\Id+9^n\nabla^*\nabla)^{-\nf14}$ applied to their reflection to that torus, the $j$th component oddly in the $j$th coordinate and evenly in the others. Face-weighted pairings on~$\square_n$ are then pairings on the torus. Let $g_n$ and~$j_n$ be the expectations of $\|\nabla\phi_{\square_n}\|_-^2$ and $\|c\nabla\phi_{\square_n}\|_-^2$. The div--curl estimate~\citep*[(3.47) in the proof of Lemma~3.7]{ArmstrongKuusi25}, tested with a cutoff that vanishes near the reflection planes, and the comparison~\citep*[(3.48)]{ArmstrongKuusi25} of the cutoff-weighted energy of~$\phi_{\square_n}$ with $\mathcal J(\square_n,p,q)$, with $k=n-4$, give $\delta_n\leq C_d(g_nj_n)^{\nf12}+C(d,M)(\delta_{n-4}-\delta_n)$. A lattice multiscale Poincar\'e inequality, the analogue of~\citet*[Lemma~A.1]{ArmstrongKuusi25} proved with block averages, bounds $g_n$ and~$j_n$ by sums over $k\leq n$, with weights geometric in $n-k$, of the expected averages over $\square\in\mathcal P_k(\square_n)$ of the squared mean gradient and mean flux of~$\phi_{\square_n}$ on~$\square$, plus $3^{-n}$ times the expected face-weighted averages of $|\nabla\phi_{\square_n}|^2$ and $|c\nabla\phi_{\square_n}|^2$, which are at most $C(d,M)3^{nd/P}$ by~\eqref{e:FR-moments} and a union bound over the edges of~$\square_n$. Since $n_1\geq C_d\log(2+M)$, the resulting term $C(d,M)3^{-n(1-\nf dP)}$ is bounded by the last terms of~\eqref{e:weak-input-hc} and~\eqref{e:weak-input}. As in~\citet*[Lemma~2.16 and~(3.68)]{ArmstrongKuusi25}, we bound the averages over the children by sums of the~$v_k$, of the decreases $\delta_k-\delta_n$, of a term~$\delta_n^2$ in~$j_n$ from the mean $-\delta_np$ of the mean flux, and, through the coarse-graining inequalities~\citep*[(2.36)--(2.37)]{ArmstrongKuusi25}, of the weighted maximal function of~\citet*[(2.135)]{ArmstrongKuusi25} with the weights $3^{-(n-k)/8}$, which is bounded by~\eqref{e:FR-conc} and~\eqref{e:FR-moments} as in~(6.6) in the proof of their Lemma~6.2, and by~\eqref{e:FR-max} after the normalization. Hence $j_n\leq C(d,M)$, while $g_n$ has no term~$\delta_n^2$ since $B_{\square_n}q-p$ has mean zero. This gives~\eqref{e:weak-input-hc}. For~\eqref{e:weak-input}, we use $2(g_nj_n)^{\nf12}\leq g_n+j_n$ and absorb $C_d\delta_n^2$ since $\delta_n\leq\varepsilon_0$, as in the proof of their Lemma~4.5.
+
+\emph{Step 4.} We find the scale~$n_0$ of Step~2. For $j\geq2$ and $n\geq r_R+2j$, we bound the terms of~\eqref{e:weak-input-hc} with $k\geq n-j$ by~\eqref{e:FR-var} with $\ell=n-2j$ and by $\delta_k-\delta_n\leq M^{\nf13}(\delta_{n-2j}-\delta_n)^{\nf23}$, and the other terms by $C(d,M)$, to obtain
+\begin{equation*}
+ \delta_n\leq C(d,M)\bigl((\delta_{n-2j}-\delta_n)^{\nf13}+3^{-\kappa_0j/2}\bigr)\,.
+\end{equation*}
+Given $\varepsilon\in(0,1]$, we fix~$j$ so that the second term is at most $\varepsilon/(2M)$. Since $\delta_n$ is nonincreasing in~$n$ and $\delta_{r_R}\leq M$, the pigeonhole principle, as in~\citet*[Lemma~3.4]{ArmstrongKuusi25}, gives $n_0\leq r_R+N_0(d,M,\varepsilon)$ at which the first term is also at most $\varepsilon/(2M)$, so $\delta_{n_0}\leq\varepsilon/M$.
+
+\emph{Step 5.} We show that $\delta_n$, for the normalized conductances, decays geometrically in $n-n_1$. Let $n_1\leq\ell\leq k$, $S=S_{k,\ell}$ and $\bar S=\E S=\overline{\mathbf X}_\ell$. By~\eqref{e:FR-normalized} and $\sigma\leq2$, we have $\bar S\succeq\nf12\Id$ and $\|\bar S-\mathcal S\bar S^{-1}\mathcal S\|\leq4\delta_\ell$. Hence~\eqref{e:matrix-sandwich} gives $\|\mathbf X_{\square_k}-\bar S\|\leq C(\|S-\bar S\|+\delta_\ell)$, by inverting~$S$ if $\|S-\bar S\|\leq\nf14$ and by $0\preceq\mathbf X_{\square_k}\preceq S$ otherwise. With $\|\overline{\mathbf X}_\ell-\overline{\mathbf X}_k\|\leq4\delta_\ell$, and $\E\|S-\bar S\|^2\leq C_d3^{-d(k-\ell)}$ by~\eqref{e:FR-conc} and $\|\mathbf X_{\square_\ell}\|_P\leq3$, we obtain
+\begin{equation}\label{e:FR-fluct}
+ v_k\leq C_d\bigl(\delta_\ell^2+3^{-d(k-\ell)}\bigr)\,,
+\end{equation}
+the scalar lattice version of the first display in the proof of~\citet*[Proposition~4.2]{ArmstrongKuusi25}, which rests on their Lemma~4.4.
+
+For $n=n_1+j$ and $k=n_1+i$, we take $\ell=n_1+\lceil3i/4\rceil$ in~\eqref{e:FR-fluct}, insert the result into~\eqref{e:weak-input}, and move the terms $-\delta_{n_1+j}$ to the left. The indices $j\leq3$, which~\eqref{e:weak-input} does not cover, satisfy $\delta_{n_1+j}\leq\varepsilon\leq1$. With $\eta=\min\{\kappa_0,\nf d4\}/2$ and $T_j=\sum_{h=1}^j3^{-\kappa_0h}$, we obtain $C_0(d)\geq1$ such that, for every $j\geq0$,
+\begin{equation*}
+ \delta_{n_1+j}\leq\frac{C_0}{1+C_0T_j}\Bigl(\sum_{h=1}^j3^{-\kappa_0h}\delta_{n_1+j-h}+\sum_{i=0}^j3^{-\kappa_0(j-i)}\delta_{n_1+\lceil3i/4\rceil}^2+3^{-\eta j}\Bigr)\,.
+\end{equation*}
+Since $C_0T_j/(1+C_0T_j)\leq C_0T_\infty/(1+C_0T_\infty)<1$, where $T_\infty=\sum_{h\geq1}3^{-\kappa_0h}$, and $C_0\sum_{h\geq1}3^{-\kappa_0h}(\varrho^{-h}-1)\to0$ as $\varrho\uparrow1$, there exist $\varrho(d)\in(\max\{3^{-\kappa_0},3^{-\eta},\nf13\},1)$ and $\lambda(d)<1$ such that, for every $j\geq1$,
+\begin{equation*}
+ C_0\sum_{h=1}^j3^{-\kappa_0h}\varrho^{-h}\leq\lambda(1+C_0T_j)\,.
+\end{equation*}
+Let $C_1=2C_0/(1-\lambda)$. Let $\varepsilon\in(0,\varepsilon_0]$ satisfy $\varepsilon\leq C_1\varrho^3$ and $2C_0\varepsilon^{\nf23}C_1^{\nf13}\leq(1-\lambda)(1-3^{-\kappa_0}\varrho^{-1})$. Then $\delta_{n_1+j}\leq C_1\varrho^j$ by induction on~$j$: for $j\leq3$ since $\delta_{n_1+j}\leq\varepsilon$. For $j\geq4$, every index $\lceil3i/4\rceil$ with $i\leq j$ is less than~$j$, so $\delta_{n_1+\lceil3i/4\rceil}^2\leq\min\{\varepsilon^2,C_1^2\varrho^{3i/2}\}\leq\varepsilon^{\nf23}C_1^{\nf43}\varrho^i$, and the three terms in the bound for~$\delta_{n_1+j}$ contribute at most $\lambda C_1\varrho^j$, $C_0\varepsilon^{\nf23}C_1^{\nf43}\varrho^j/(1-3^{-\kappa_0}\varrho^{-1})\leq\nf{(1-\lambda)}2C_1\varrho^j$ and $C_0\varrho^j=\nf{(1-\lambda)}2C_1\varrho^j$.
+
+Since~$\varepsilon$ depends only on~$d$, Step~4 gives $n_1-r_R\leq C(d,M)$. Undoing the normalization, we get $\delta_n\leq D_0C_1\varrho^{n-n_1}$ for $n\geq n_1$, and $\delta_n\leq M$ for every~$n$. This proves part~(ii) with $\kappa_d=-\log_3\varrho\in(0,1)$.
+\end{proof}
+
+\subsection{The rate for the approximated conductances}\label{ss:transfer}
+We transfer the rate of Proposition~\ref{p:finite-range} from~$c_R$ to~$c$ by comparing their coarse-grained matrices on a cube of side~$L$, with $R$ of order~$L^t$ for a suitable $t\in(0,1)$: by~(H2) these matrices are close, and the gap of~$c_R$ at the scale of the cube is of order $(R/L)^{\kappa_d}$. The duality $A_\square^{-1}\preceq B_\square$ then bounds the fluctuations of the matrices by the square root of the gap.
+
+\begin{proposition}[Rate for the coarse-grained matrices]\label{p:coarse}
+Let $d\geq3$, $\gamma>0$ and $M\geq2$, and assume~\textup{(H1)}--\textup{(H2)}. Then there exist $D\in[M^{-1},M]$, $\kappa_*(d,\gamma)>0$ and $C(d,\gamma,M)<\infty$ such that, for every integer $L\geq2$ and every lattice cube~$\square$ of side~$L$, the coarse-grained matrices of~$c$ satisfy
+\begin{equation}\label{e:coarse-main}
+ \E\|A_\square-D\Id\|+\E\|B_\square-D^{-1}\Id\|\leq CL^{-\kappa_*}\,.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $\alpha=d/P_\gamma\leq\nf\gamma2$. By~(H1)--(H2), Proposition~\ref{p:finite-range} applies to every~$c_R$, with $MR$ in place of~$R$, and the proof of its part~(i), which does not use independence, applies to~$c$ on cubes of every side~$L$: the means are $a(L)\Id$ and $b(L)\Id$ with $a(L),b(L)\in[M^{-1},M]$ and $a(L)b(L)\geq1$. Let $\delta(L)=a(L)-b(L)^{-1}$.
+
+On a cube~$\square$ of side~$L$, let $\Gamma\geq1$ be the largest of the ratios $c_e/c_R(e)$ and $c_R(e)/c_e$ over the edges $e\subset\square$. By~(H2) and a union bound, $\|\Gamma-1\|_{P_\gamma}\leq CL^\alpha R^{-\gamma}$. Since $A_\square$ and~$B_\square$ are monotone and homogeneous of degrees $1$ and~$-1$ in the conductances, $\Gamma^{-1}\mathbf X_\square(c_R)\preceq\mathbf X_\square(c)\preceq\Gamma\mathbf X_\square(c_R)$, and H\"older's inequality,~\eqref{e:coefficient-upper} and~(H1) give $\E\|\mathbf X_\square(c)-\mathbf X_\square(c_R)\|\leq CL^\alpha R^{-\gamma}$. For $L=3^n$, we choose $R=3^{\lceil tn\rceil}$ with $t=(\kappa_d+\alpha)/(\kappa_d+\gamma)$. Since $3^{r_{MR}}\leq CR$, Proposition~\ref{p:finite-range}(ii) bounds the gap~$\delta_n$ of~$c_R$ by $C(R/L)^{\kappa_d}$, the choice of~$t$ makes both $(R/L)^{\kappa_d}$ and $L^\alpha R^{-\gamma}$ at most $CL^{-\kappa_1}$, and inversion is Lipschitz on $[M^{-1},M]$, so $\delta(3^n)\leq C3^{-\kappa_1n}$ with $\kappa_1=\kappa_d(\gamma-\alpha)/(\kappa_d+\gamma)$. The means decrease along $L=3^n$, so they converge to $D$ and~$D^{-1}$ for some $D\in[M^{-1},M]$, with errors at most $C\delta(3^n)$.
+
+For a general~$L$, we tile $\square=x_0+\{0,\ldots,L\}^d$ by the maximal cubes $x_0+3^ky+\{0,\ldots,3^k\}^d$, with $k\geq0$ and $y\in\Z^d$, contained in~$\square$. By maximality, the tiles of side~$3^k$ lie within distance~$3^{k+1}$ of an upper face of~$\square$, so their total volume is at most $3d\,3^kL^{d-1}$. Since face weights add, the gluing behind the upper bound in~\eqref{e:matrix-sandwich} bounds $\mathbf X_\square$ by the volume-weighted average of the matrices of the tiles. Hence, since $\kappa_1<1$, each of $a(L)-D$ and $b(L)-D^{-1}$ is at most $CL^{-1}\sum_{3^k\leq L}3^{(1-\kappa_1)k}\leq CL^{-\kappa_1}$, and, with $a(L)b(L)\geq1$, $\delta(L)+|a(L)-D|+|b(L)-D^{-1}|\leq CL^{-\kappa_1}$.
+
+Finally, for $(Z_1,Z_2,z)$ equal to $(A_\square,B_\square,b(L))$ or $(B_\square,A_\square,a(L))$, the duality $Z_1^{-1}\preceq Z_2$ gives $\E[(Z_1-z^{-1})Z_1^{-1}(Z_1-z^{-1})]\preceq\E[Z_1-2z^{-1}+z^{-2}Z_2]\preceq M^2\delta(L)\Id$, and the Cauchy--Schwarz inequality gives $\E\|Z_1-z^{-1}\Id\|\leq C\delta(L)^{\nf12}$. This proves~\eqref{e:coarse-main} with $\kappa_*=\kappa_1/2$.
+\end{proof}
+
+\subsection{Identification of the diffusivity}\label{ss:diffusivity}
+By comparing the optimizers $u_D(\square,p)$ and~$u_N(\square,A_*p)$ with the harmonic coordinate~$v_p$, whose gradient is~$F_p$, we place the effective conductivity~$A_*$ of~\eqref{e:corrector} between $(\E B_\square)^{-1}$ and~$\E A_\square$.
+
+\begin{lemma}[Effective conductivity]\label{l:diffusivity}
+Under the hypotheses of Proposition~\ref{p:coarse}, the effective conductivity~\eqref{e:corrector} of~$c$ is $A_*=D\Id$, with $D$ as in Proposition~\ref{p:coarse}.
+\end{lemma}
+
+\begin{proof}
+Since $\E c_{0,e_j}^{-1}<\infty$, the elements of~$\cG$ have mean zero and zero discrete curl. Hence $\E F_p=p$, and summing~$F_p$ along lattice paths defines the harmonic coordinate~$v_p$, with stationary gradient~$F_p$ and $L_cv_p=0$ since $F_p$ is orthogonal to~$\cG$. Since $q-F_q=\Pi q$ is orthogonal to~$F_p$, we have $\E(cF_p)=A_*p$, where $(cF_p)_j=c_{0,e_j}F_{p,j}$, and $A_*$ is positive definite by the Cauchy--Schwarz inequality and $\E F_p=p$. Expanding the energies with $\E\cE_\square(v_p)=\E\cE_\square(p\cdot x,v_p)=p\cdot A_*p$, and using that $u_D(\square,p)-p\cdot x$ vanishes on the vertex boundary and~\eqref{e:Neumann-Euler} with $v=v_p$, we obtain
+\begin{equation*}
+ \E\cE_\square(u_D(\square,p)-v_p)=p\cdot(\E A_\square-A_*)p\,,\qquad
+ \E\cE_\square(u_N(\square,A_*p)-v_p)=p\cdot(A_*\E B_\square A_*-A_*)p\,.
+\end{equation*}
+Both right sides are nonnegative, so, letting the side of~$\square$ tend to infinity in~\eqref{e:coarse-main}, we get $D\Id\succeq A_*$ and $D^{-1}\Id\succeq A_*^{-1}$, hence $A_*=D\Id$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{t:general}: the two-scale expansion}\label{ss:proofB}
+We prove Theorem~\ref{t:general} with $D$ as in Proposition~\ref{p:coarse} and $\theta=\kappa_*/(1+\kappa_*)$, which is less than~$\nf13$ since $\kappa_*=\kappa_1/2<\nf12$. By Lemma~\ref{l:diffusivity}, $A_*=D\Id$. We use the two-scale expansion of~\citet*{AKM19}, with the coarse-grained optimizers on cubes of a mesoscopic side~$r$ as local correctors: the minimizers~$u_D$ give a trial function and the maximizers~$u_N$ a trial flow, whose duality gap has expectation at most $C(r^{-\kappa_*}+r/L)$ by~\eqref{e:J-response} and Proposition~\ref{p:coarse}.
+
+\begin{proof}[Proof of~\eqref{e:general-dirichlet} and~\eqref{e:general-bracket}]
+By homogeneity in~$f$, we assume $\|f\|_{C^3}=1$. The constants depend only on $d$, $\gamma$ and~$M$. Let $\overline U_L=\{0,\ldots,L\}^d$ and $w_e=w_{\overline U_L}(e)$ for $e\subset\overline U_L$. Let $\langle u,v\rangle_L=L^{-d}\sum_{x\in U_L}u_xv_x$, $\|u\|_{L,m}^2=\langle mu,u\rangle_L$ and $\cE_L(v)=L^{2-d}\sum_{e\subset\overline U_L}w_ec_e|\nabla v(e)|^2$. Since $w_e=1$ unless both endpoints of~$e$ lie in $\overline U_L\setminus U_L$, we have $\cE_L(v)=L^{2-d}\sum_ec_e|\nabla v(e)|^2$, summed over all edges of~$\Z^d$, for $v$ vanishing outside~$U_L$.
+
+\emph{Step 1.} We write the quadratic form in~\eqref{e:general-bracket} as an energy and bound it. It is $\mathcal Q_L(f):=L^{-(d+2)}(mf_L)^{\mathsf T}g_{U_L}(mf_L)=\langle mf_L,u_L\rangle_L=\cE_L(u_L)$. For every function~$\varphi$ on~$\overline U_L$ vanishing outside~$U_L$ and every flow~$J$ on the edges of~$\overline U_L$ with $L\nabla^*J=mf_L$ in~$U_L$, the Dirichlet and Thomson principles give
+\begin{equation}\label{e:primal-dual}
+ \mathcal Q_L(f)=2\langle mf_L,\varphi\rangle_L-\cE_L(\varphi)+\cE_L(u_L-\varphi)\leq L^{-d}\sum_{e\subset\overline U_L}\frac{J_e^2}{w_ec_e}\,,
+\end{equation}
+and the right side exceeds $2\langle mf_L,\varphi\rangle_L-\cE_L(\varphi)$ by the duality gap $\mathcal R(\varphi,J)=L^{-d}\sum_e(Lw_ec_e\nabla\varphi(e)-J_e)^2/(w_ec_e)$.
+
+\emph{Step 2.} We build the trial function and the trial flow. Let $\bar u_L$ vanish on $\overline U_L\setminus U_L$ and solve $L^2D\nabla^*\nabla\bar u_L=f_L$ in~$U_L$. Since $f$ vanishes near~$\partial Q$, its extension~$\tilde f$ to~$\R^d$ that is odd in each coordinate and $2$-periodic is smooth, with $\|\tilde f\|_{C^3}=1$. By uniqueness, the mean-zero periodic solution~$\tilde u$ of $-D\Delta\tilde u=\tilde f$ is odd in each coordinate, so it extends~$u$, and the interior Schauder estimate~\citep*[Section~4.3]{GT01}, applied to~$\tilde u$ and to its second derivatives, gives $\|\tilde u\|_{C^4}\leq C$. Taylor's formula and a quadratic barrier then give $\|\bar u_L-u(\cdot/L)\|_\infty\leq CL^{-2}$, hence $\|\bar u_L\|_\infty+L\|\nabla\bar u_L\|_\infty+L^2\|\nabla^2\bar u_L\|_\infty\leq C$, and a Riemann sum gives $|q_L-q_Q(f)|\leq CL^{-1}$ for $q_L=\langle f_L,\bar u_L\rangle_L$ and $q_Q(f)=\int_Qf(-D\Delta_Q)^{-1}f$. Let $r\geq3$ be a power of three, let~$\square$ run over the cubes $rz+\{0,\ldots,r\}^d$ with $z\in\Z^d$ contained in~$\overline U_L$. Let $\xi_\square\in\R^d$ be the discrete gradient of~$\bar u_L$ at the corner~$rz$, identified on an edge~$e$ with its coordinate $\xi_\square\cdot e_{j(e)}$, so that $|\xi_\square|\leq C/L$ and $|\nabla\bar u_L(e)-\xi_\square|\leq Cr/L^2$ for $e\subset\square$. Let $I$ be the restriction to the edges of~$\overline U_L$ of the flow $L^{-1}\sum_{x\in U_L}(m_x-1)f_L(x)\nabla G_0(\cdot-x)$, where $G_0$ is the lattice Green kernel of Section~\ref{ss:forms}. Our trial function and trial flow are
+\begin{equation*}
+ \varphi=\bar u_L+\sum_\square\bigl(u_D(\square,\xi_\square)-\xi_\square\cdot x\bigr),
+ \qquad J=LwD\nabla\bar u_L+L\sum_\square w_\square\bigl(c\nabla u_N(\square,D\xi_\square)-D\xi_\square\bigr)+I\,,
+\end{equation*}
+where $u_D(\square,\xi_\square)-\xi_\square\cdot x$ and $w_\square(c\nabla u_N(\square,D\xi_\square)-D\xi_\square)$ are extended by zero off~$\square$. The second term of~$J$ is divergence free by~\eqref{e:Neumann-Euler}, and every edge at a vertex of~$U_L$ lies in~$\overline U_L$, so $L\nabla^*I=(m-1)f_L$ and $L\nabla^*J=mf_L$ in~$U_L$, as~\eqref{e:primal-dual} requires.
+
+\emph{Step 3.} We prove~\eqref{e:general-bracket}. We first show that $\E\mathcal R(\varphi,J)\leq C(r^{-\kappa_*}+r/L)$. Since the face weights add, $\rho_e=w_e-\sum_\square w_\square(e)$ is nonnegative and vanishes outside a strip of width~$r$ along the boundary of~$\overline U_L$. Since $u_D(\square,\xi_\square)-\xi_\square\cdot x$ vanishes on the vertex boundary of~$\square$, every edge $e\subset\overline U_L$ satisfies
+\begin{multline*}
+ Lw_ec_e\nabla\varphi(e)-J_e=L\sum_\square w_\square(e)\bigl((c_e-D)(\nabla\bar u_L(e)-\xi_\square)-c_e\nabla(u_N(\square,D\xi_\square)-u_D(\square,\xi_\square))(e)\bigr)\\
+ +L\rho_e(c_e-D)\nabla\bar u_L(e)-I_e\,.
+\end{multline*}
+By convexity, it suffices to bound the contribution of each term on the right to~$\mathcal R(\varphi,J)$. By~\eqref{e:J-response}, $\cE_\square(u_N(\square,D\xi_\square)-u_D(\square,\xi_\square))=\xi_\square\cdot(A_\square-D)\xi_\square+D^2\xi_\square\cdot(B_\square-D^{-1})\xi_\square$, which has mean at most $Cr^{-\kappa_*}L^{-2}$ by~\eqref{e:coarse-main}, so the first term contributes at most $C(r^{-\kappa_*}+(r/L)^2)$ in mean. Since $|\nabla\bar u_L|\leq C/L$, the second contributes at most $Cr/L$. The third contributes at most $CL^{-1}$. Indeed, for each edge~$e\subset\overline U_L$, H\"older's inequality, $\|c_e^{-1}\|_2\leq M$ and the second bound in~(H3), with $a_x=L^{-1}f_L(x)\nabla G_0(\cdot-x)(e)$, give
+\begin{equation*}
+ \E\frac{I_e^2}{c_e}\leq\|c_e^{-1}\|_2\|I_e\|_4^2\leq\frac{M^3}{L^2}\sum_{x,y\in U_L}|\nabla G_0(\cdot-x)(e)\nabla G_0(\cdot-y)(e)|(1+|x-y|)^{2-d}\,,
+\end{equation*}
+and summing over~$e$ with $w_e\geq2^{1-d}$ and $\sum_e|\nabla G_0(\cdot-x)(e)\nabla G_0(\cdot-y)(e)|\leq C(1+|x-y|)^{2-d}$, a consequence of~\eqref{e:reference-kernel}, gives $\E L^{-d}\sum_eI_e^2/(w_ec_e)\leq CL^{-d-2}\sum_{x,y\in U_L}(1+|x-y|)^{4-2d}\leq CL^{-1}$. We next show that $\E|\cE_L(\varphi)-q_L|\leq C(r^{-\kappa_*}+r/L)$. Here $q_L=L^{2-d}D\sum_ew_e|\nabla\bar u_L(e)|^2$, and, on the edges of each cube~$\square$, $\nabla\varphi-\nabla u_D(\square,\xi_\square)$ equals $\nabla\bar u_L-\xi_\square$, where $\cE_\square(u_D(\square,\xi_\square))=\xi_\square\cdot A_\square\xi_\square\leq\cE_\square(\xi_\square\cdot x)$. Since the face weights add, the Cauchy--Schwarz inequality shows that $\cE_L(\varphi)-q_L$ differs from $L^{2-d}r^d\sum_\square\xi_\square\cdot(A_\square-D)\xi_\square$ by a random variable whose absolute value has mean at most $Cr/L$. By~\eqref{e:coarse-main}, this sum has mean absolute value at most $Cr^{-\kappa_*}$. We then show that $\E|\langle mf_L,\varphi\rangle_L-q_L|\leq C(r/L+L^{-\nf12})$. Indeed, the difference is $\langle m-1,f_L\bar u_L\rangle_L+\langle mf_L,\varphi-\bar u_L\rangle_L$. Since $\mathcal K(a)\leq CL^{2-d}$ for $a=L^{-d}f_L\bar u_L$, the second bound in~(H3) bounds the $L^4$ norm of the first term by $CL^{-\nf12}$. For the second term, the weighted Sobolev inequality~\eqref{e:weighted-Sobolev}, with $\nu_x=\sum_{y\sim x}c_{xy}^{-1}$, and H\"older's inequality give, for $h$ vanishing on the vertex boundary of a lattice cube~$B$ of side~$\ell$,
+\begin{equation}\label{e:local-corrector}
+ \av_Bmh^2\leq C\ell^2\|m\|_{2d,B}\|\nu\|_{2d,B}\cE_B(h)\,,
+\end{equation}
+which, with $\cE_\square(u_D(\square,\xi_\square)-\xi_\square\cdot x)\leq\cE_\square(\xi_\square\cdot x)$, gives $\E\|\varphi-\bar u_L\|_{L,m}^2\leq C(r/L)^2$. The Cauchy--Schwarz inequality then bounds the second term by $Cr/L$. Combining the three estimates with~\eqref{e:primal-dual}, we obtain $\E|\mathcal Q_L(f)-q_L|\leq C(r^{-\kappa_*}+r/L+L^{-\nf12})$. We take for~$r$ the power of three in $[L^{1/(1+\kappa_*)},3L^{1/(1+\kappa_*)})$, so that $r^{-\kappa_*}+r/L\leq4L^{-\theta}$. With $|q_L-q_Q(f)|\leq CL^{-1}$ and $\theta<\nf12$, this proves~\eqref{e:general-bracket}.
+
+\emph{Step 4.} We prove~\eqref{e:general-dirichlet}. With this~$r$, the energy $Z=\cE_L(u_L-\varphi)$ satisfies $Z\leq\mathcal R(\varphi,J)$ by~\eqref{e:primal-dual}, so $\E Z\leq CL^{-\theta}$. Moreover, $\E Z^2\leq C$ by the first bound in~(H3), applied to $\cE_L(u_L)=\mathcal Q_L(f)$, and by $\cE_L(\varphi)\leq CL^{-d}\sum_ew_ec_e$. By~\eqref{e:local-corrector} on~$\overline U_L$, every~$h$ vanishing outside~$U_L$ satisfies $\|h\|_{L,m}^2\leq\Lambda_L\cE_L(h)$ with $\Lambda_L=C\|m\|_{2d,\overline U_L}\|\nu\|_{2d,\overline U_L}$, which is bounded in~$L^{\nf P2}$ by~(H1). H\"older's inequality and $\|Z\|_{P/(P-2)}\leq\|Z\|_1^{1-\nf4P}\|Z\|_2^{\nf4P}$ give $\E\|u_L-\varphi\|_{L,m}^2\leq CL^{-\theta(1-\nf4P)}\leq CL^{-\nf{2\theta}3}$, since $P\geq12$. With $\E\|\varphi-\bar u_L\|_{L,m}^2\leq CL^{-2\theta}$, $\|\bar u_L-u(\cdot/L)\|_\infty\leq CL^{-2}$ and $\E m_x=1$, the triangle inequality gives~\eqref{e:general-dirichlet}.
+\end{proof}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

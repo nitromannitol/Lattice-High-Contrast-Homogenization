@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: >-
+  The paper formalized here is an AI-generated text. Do not cite it as a paper by the people who
+  directed the models; cite it as described in the README, under "Citation". To cite this
+  formalization of its Appendix A, cite this repository by its URL, as below.
+title: "Lattice high-contrast homogenization: a Lean 4 formalization of Appendix A of Quantitative homogenization of the vertex-reinforced walk"
+type: software
+authors:
+  - name: "AI-generated text"
+repository-code: "https://github.com/nitromannitol/Lattice-High-Contrast-Homogenization"
+url: "https://github.com/nitromannitol/Lattice-High-Contrast-Homogenization"
+abstract: >-
+  A Lean 4 and Mathlib formalization of Appendix A of the AI-generated text "Quantitative
+  homogenization of the vertex-reinforced walk": quantitative homogenization of stationary random
+  conductances with random weights on Z^d, d >= 3, under local approximation by conductances with
+  a finite range of dependence (Theorem A.1), with the finite-range rate of the coarse-grained
+  matrices (Proposition A.2), their rate under local approximation (Proposition A.3), the
+  identification of the effective conductivity (Lemma A.4) and the lattice weak-norm estimate.
+  The statement of Theorem A.1 that follows the paper takes the interior Schauder estimate as a
+  hypothesis; the repository also proves this estimate and proves Theorem A.1 without it. The
+  library contains no sorry and no axiom of its own, and Theorem A.1 has a Mathlib-only comparator
+  challenge.
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - stochastic homogenization
+  - random conductances
+  - high contrast
+license: Apache-2.0
+references:
+  - type: unpublished
+    title: "Quantitative homogenization of the vertex-reinforced walk"
+    authors:
+      - name: "AI-generated text"
+    year: 2026
+    url: "https://github.com/nitromannitol/Vertex-Reinforced-Walk-Homogenization"
+    notes: "Main results checked in Lean. Version of 16 December 2026. This repository formalizes its Appendix A."
+  - type: article
+    title: "Renormalization group and elliptic homogenization in high contrast"
+    authors:
+      - family-names: Armstrong
+        given-names: Scott
+      - family-names: Kuusi
+        given-names: Tuomo
+    year: 2025
+    journal: "Inventiones mathematicae"
+    volume: 242
+    issue: "3"
+    start: 895
+    end: 1086
+    doi: "10.1007/s00222-025-01370-9"
+    url: "https://arxiv.org/abs/2405.10732"
+    identifiers:
+      - type: other
+        value: "arXiv:2405.10732"
+    notes: "The high-contrast homogenization theory that Appendix A follows on the lattice."
